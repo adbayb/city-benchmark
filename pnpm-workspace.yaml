@@ -1,0 +1,27 @@
+packages:
+    - "examples/*"
+    - "tools/*"
+    - "city-benchmark"
+saveExact: true
+verifyDepsBeforeRun: "warn"
+update:
+    githubActions: true
+minimumReleaseAgeExclude:
+    - "@adbayb/*"
+publicHoistPattern:
+    - "*changesets*"
+    - "*commitlint*"
+    - "*oxfmt*"
+    - "*oxlint*"
+    - "*turbo*"
+    - "*typescript*"
+    - "*types*"
+permissions:
+    "@adbayb/stack":
+        skills: true
+    esbuild:
+        build: true
+skills:
+    dirs:
+        - .agents/skills
+        - .claude/skills

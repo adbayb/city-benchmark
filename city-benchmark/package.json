@@ -1,0 +1,42 @@
+{
+	"name": "city-benchmark",
+	"version": "0.0.0",
+	"description": "A city benchmark website",
+	"homepage": "https://github.com/adbayb/city-benchmark/tree/main/city-benchmark#readme",
+	"bugs": "https://github.com/adbayb/city-benchmark/issues",
+	"license": "MIT",
+	"author": "Ayoub Adib <adbayb@gmail.com> (https://twitter.com/adbayb)",
+	"repository": {
+		"type": "git",
+		"url": "git@github.com:adbayb/city-benchmark.git",
+		"directory": "city-benchmark"
+	},
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		"source": "./src/index.ts",
+		"types": "./dist/index.d.ts",
+		"require": "./dist/index.cjs",
+		"import": "./dist/index.mjs",
+		"default": "./dist/index.mjs"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org"
+	},
+	"scripts": {
+		"build": "pnpm clean && quickbundle build",
+		"clean": "rm -rf dist",
+		"prepublishOnly": "pnpm build",
+		"start": "pnpm watch",
+		"test": "vitest --passWithNoTests --typecheck --reporter=verbose",
+		"watch": "quickbundle watch"
+	},
+	"devDependencies": {
+		"quickbundle": "3.2.3",
+		"vitest": "5.1.2"
+	}
+}
