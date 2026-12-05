@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for showing interest to contribute to `city-benchmark` 🥳.
+Thanks for showing interest to contribute to `ma-future-commune` 🥳.
 We are open to contributions, we look forward to improving it with your help!
 
 Here you will find guidelines that will help you to know how to contribute to this repository.

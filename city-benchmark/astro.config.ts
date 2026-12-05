@@ -26,9 +26,9 @@ const adapterRoutes = (): AstroIntegration => {
 	};
 };
 
-// Served by GitHub Pages as a project site: https://adbayb.github.io/city-benchmark/
+// Served by GitHub Pages as a project site: https://adbayb.github.io/ma-future-commune/
 export default defineConfig({
-	base: "/city-benchmark",
+	base: "/ma-future-commune",
 	integrations: [react(), adapterRoutes()],
 	site: "https://adbayb.github.io",
 	trailingSlash: "always",

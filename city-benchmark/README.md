@@ -1,6 +1,6 @@
 <br>
 <div align="center">
-    <img src="https://raw.githubusercontent.com/adbayb/city-benchmark/main/city-benchmark/public/favicon.svg" alt="Logo Ma future commune" width="96" height="96">
+    <img src="https://raw.githubusercontent.com/adbayb/ma-future-commune/main/city-benchmark/public/favicon.svg" alt="Logo Ma future commune" width="96" height="96">
     <h1>Ma future commune</h1>
     <strong>Un site statique pour comparer les communes françaises et choisir où vivre</strong>
 </div>
@@ -64,7 +64,7 @@ pnpm start
 
 ### Publication sur GitHub Pages
 
-Le job `deploy` du workflow `.github/workflows/continuous-delivery.yml` construit le site avec les données publiques et le déploie à chaque push sur `main`, chaque mois (actualisation des données) ou à la demande. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/city-benchmark/` (voir `base` dans `astro.config.ts`).
+Le job `deploy` du workflow `.github/workflows/continuous-delivery.yml` construit le site avec les données publiques et le déploie à chaque push sur `main`, chaque mois (actualisation des données) ou à la demande. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
 
 <br>
 
@@ -114,12 +114,12 @@ Ces données sont publiées sous [Licence Ouverte Etalab 2.0](https://www.etalab
 
 ## ✍️ Contribution
 
-Les contributions sont les bienvenues : voir le [guide de contribution](https://github.com/adbayb/city-benchmark/blob/main/CONTRIBUTING.md).
+Les contributions sont les bienvenues : voir le [guide de contribution](https://github.com/adbayb/ma-future-commune/blob/main/CONTRIBUTING.md).
 
 <br>
 
 ## 📖 Licence
 
-[MIT](https://github.com/adbayb/city-benchmark/blob/main/LICENSE "Licence MIT")
+[MIT](https://github.com/adbayb/ma-future-commune/blob/main/LICENSE "Licence MIT")
 
 <br>

@@ -1,4 +1,4 @@
-import { Link, Stack, Table, Typography } from "@adbayb/design-system";
+import { Stack, Table, Typography } from "@adbayb/design-system";
 import type { Transport } from "../../hexagon";
 import { DataSection, UNAVAILABLE_LABEL } from "./data-display";
 
@@ -7,12 +7,29 @@ const PLANNED_SOURCE = "https://data.iledefrance-mobilites.fr/explore/dataset/pr
 const SNCF_SOURCE = "https://www.data.gouv.fr/datasets/horaires-sncf/";
 const SNCF_STATIONS_SOURCE = "https://www.data.gouv.fr/datasets/gares-de-voyageurs-1/";
 
+const SNCF_SOURCES = [
+	{ label: "Horaires SNCF", href: SNCF_SOURCE },
+	{ label: "Gares de voyageurs SNCF", href: SNCF_STATIONS_SOURCE },
+];
+
+const REGIONAL_SOURCES = [
+	{ label: "Lignes et arrêts, Île-de-France Mobilités", href: CURRENT_SOURCE },
+	{ label: "Stations en projet, Île-de-France Mobilités", href: PLANNED_SOURCE },
+];
+
 export const TransportSection = ({ transport }: { transport: Transport | undefined }) => {
+	let sources = [...SNCF_SOURCES, ...REGIONAL_SOURCES];
+
+	if (transport !== undefined) {
+		sources = transport.source === "sncf" ? SNCF_SOURCES : REGIONAL_SOURCES;
+	}
+
 	return (
 		<DataSection
 			id="transports"
 			title="Transports ferroviaires"
 			description="Lignes et stations situées dans la commune. La desserte des communes voisines n'est pas incluse."
+			sources={sources}
 		>
 			{transport === undefined ? (
 				<Typography variant="caption">
@@ -28,7 +45,6 @@ export const TransportSection = ({ transport }: { transport: Transport | undefin
 
 const TransportData = ({ transport }: { transport: Transport }) => {
 	const isSncf = transport.source === "sncf";
-	const source = isSncf ? SNCF_SOURCE : CURRENT_SOURCE;
 
 	return (
 		<Stack
@@ -46,28 +62,14 @@ const TransportData = ({ transport }: { transport: Transport }) => {
 							key: "line",
 							label: "Ligne",
 							render: (row) => {
-								return (
-									<Link
-										href={source}
-										isExternal
-									>
-										{row.line}
-									</Link>
-								);
+								return row.line;
 							},
 						},
 						{
 							key: "stations",
 							label: "Stations",
 							render: (row) => {
-								return (
-									<Link
-										href={source}
-										isExternal
-									>
-										{row.stations}
-									</Link>
-								);
+								return row.stations;
 							},
 						},
 					]}
@@ -92,35 +94,11 @@ const TransportData = ({ transport }: { transport: Transport }) => {
 					<PlannedStations planned={transport.planned} />
 				</>
 			)}
-			<Link
-				href={source}
-				isExternal
-			>
-				{isSncf
-					? "Source : horaires SNCF"
-					: "Source : lignes et arrêts, Île-de-France Mobilités"}
-			</Link>
-			{isSncf && (
-				<Link
-					href={SNCF_STATIONS_SOURCE}
-					isExternal
-				>
-					Source : gares de voyageurs SNCF
-				</Link>
-			)}
 			{!isSncf && (
-				<>
-					<Link
-						href={PLANNED_SOURCE}
-						isExternal
-					>
-						Source : stations en projet, Île-de-France Mobilités
-					</Link>
-					<Typography variant="caption">
-						Un projet n&apos;est pas une desserte en service : son tracé et son
-						calendrier peuvent évoluer.
-					</Typography>
-				</>
+				<Typography variant="caption">
+					Un projet n&apos;est pas une desserte en service : son tracé et son calendrier
+					peuvent évoluer.
+				</Typography>
 			)}
 		</Stack>
 	);
@@ -146,42 +124,21 @@ const PlannedStations = ({ planned }: { planned: Transport["planned"] }) => {
 					key: "project",
 					label: "Projet",
 					render: (row) => {
-						return (
-							<Link
-								href={PLANNED_SOURCE}
-								isExternal
-							>
-								{row.project}
-							</Link>
-						);
+						return row.project;
 					},
 				},
 				{
 					key: "station",
 					label: "Station",
 					render: (row) => {
-						return (
-							<Link
-								href={PLANNED_SOURCE}
-								isExternal
-							>
-								{row.station}
-							</Link>
-						);
+						return row.station;
 					},
 				},
 				{
 					key: "status",
 					label: "État",
 					render: (row) => {
-						return (
-							<Link
-								href={PLANNED_SOURCE}
-								isExternal
-							>
-								{row.status}
-							</Link>
-						);
+						return row.status;
 					},
 				},
 			]}

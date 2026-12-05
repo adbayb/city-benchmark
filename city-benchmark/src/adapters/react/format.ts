@@ -50,7 +50,7 @@ const OPTIONAL_TRAILING_SLASH = /\/?$/u;
 const LEADING_SLASH = /^\//u;
 
 /**
- * Joins the site base URL (e.g. `/city-benchmark/`) with a relative path.
+ * Joins the site base URL (e.g. `/ma-future-commune/`) with a relative path.
  *
  * @param baseUrl - The site base URL, with or without trailing slash.
  * @param path - The path relative to the site root.

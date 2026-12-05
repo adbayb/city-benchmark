@@ -73,13 +73,7 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 					</Box>
 				)}
 				<Box as="main">{children}</Box>
-				<Box
-					as="footer"
-					borderColor="borderSecondary"
-					borderStyle="solid"
-					borderTopWidth={1}
-					paddingTop={6}
-				>
+				<Box as="footer">
 					<Card>
 						<Typography variant="caption">
 							Données publiques issues de l’INSEE, de la DGFiP, du Cerema, de

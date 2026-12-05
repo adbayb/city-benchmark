@@ -3,8 +3,8 @@ import { getCityHref, toHref } from "./format";
 
 describe(toHref, () => {
 	test.each([
-		["/city-benchmark", "villes/", "/city-benchmark/villes/"],
-		["/city-benchmark/", "/villes/", "/city-benchmark/villes/"],
+		["/ma-future-commune", "villes/", "/ma-future-commune/villes/"],
+		["/ma-future-commune/", "/villes/", "/ma-future-commune/villes/"],
 		["/", "", "/"],
 	])("should join %s and %s", (baseUrl, path, expected) => {
 		expect(toHref(baseUrl, path)).toBe(expected);
@@ -13,8 +13,8 @@ describe(toHref, () => {
 
 describe(getCityHref, () => {
 	test("should link to the commune page under the base path", () => {
-		expect(getCityHref("/city-benchmark/", "nantes-44109")).toBe(
-			"/city-benchmark/ville/nantes-44109/",
+		expect(getCityHref("/ma-future-commune/", "nantes-44109")).toBe(
+			"/ma-future-commune/ville/nantes-44109/",
 		);
 	});
 });
