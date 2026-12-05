@@ -10,6 +10,30 @@ const stubClayRisk = (clayRisk: Record<string, unknown>) => {
 };
 
 describe("georisquesNaturalRisks with a stubbed API", () => {
+	test("should collect and order all disaster records across pages", async () => {
+		const getJson = vi
+			.fn()
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({ data: [] })
+			.mockResolvedValueOnce({
+				data: [{ date_debut_evt: "01/01/1983", libelle_risque_jo: "Inondation" }],
+				results: 2,
+				total_pages: 2,
+			})
+			.mockResolvedValueOnce({ risquesNaturels: {} })
+			.mockResolvedValueOnce({
+				data: [{ date_debut_evt: "02/03/2022", libelle_risque_jo: "Sécheresse" }],
+			});
+
+		const result = await new GeorisquesNaturalRisks(getJson).findByCityCodes(["78490"]);
+
+		expect(result.get("78490")?.naturalDisasterEvents).toStrictEqual([
+			{ date: "02/03/2022", hazard: "Sécheresse" },
+			{ date: "01/01/1983", hazard: "Inondation" },
+		]);
+	});
+
 	test.each([
 		["Risque Existant - important", "high"],
 		["Risque Existant - modéré", "medium"],

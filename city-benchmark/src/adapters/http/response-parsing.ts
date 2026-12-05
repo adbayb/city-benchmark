@@ -52,19 +52,37 @@ export const toOdsqlList = (values: readonly string[]) => {
  * @returns One record per data row.
  */
 export const parseCsv = (text: string, separator: string): Record<string, string>[] => {
-	const [header = [], ...rows] = parseCsvRows(text, separator);
+	return [...iterateCsv(text, separator)];
+};
 
-	return rows.map((row) => {
-		return Object.fromEntries(
+/**
+ * Iterates over CSV records without retaining all parsed rows in memory.
+ *
+ * @param text - The file content.
+ * @param separator - The field separator.
+ * @yields {Record<string, string>} One record per data row.
+ */
+export const iterateCsv = function* iterateCsv(
+	text: string,
+	separator: string,
+): Generator<Record<string, string>, void> {
+	const rows = parseCsvRows(text, separator);
+	const first = rows.next();
+	const header: string[] = first.done ? [] : first.value;
+
+	for (const row of rows) {
+		yield Object.fromEntries(
 			header.map((column, index) => {
 				return [column, row[index] ?? ""];
 			}),
 		);
-	});
+	}
 };
 
-const parseCsvRows = (text: string, separator: string) => {
-	const rows: string[][] = [];
+const parseCsvRows = function* parseCsvRows(
+	text: string,
+	separator: string,
+): Generator<string[], void> {
 	let row: string[] = [];
 	let field = "";
 	let isQuoted = false;
@@ -88,7 +106,7 @@ const parseCsvRows = (text: string, separator: string) => {
 			field = "";
 		} else if (character === "\n") {
 			row.push(field);
-			rows.push(row);
+			yield row;
 			row = [];
 			field = "";
 		} else if (character !== "\r") {
@@ -98,8 +116,6 @@ const parseCsvRows = (text: string, separator: string) => {
 
 	if (field !== "" || row.length > 0) {
 		row.push(field);
-		rows.push(row);
+		yield row;
 	}
-
-	return rows;
 };

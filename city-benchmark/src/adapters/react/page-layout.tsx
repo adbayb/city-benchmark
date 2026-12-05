@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Card, Link, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import { toHref } from "./format";
 
@@ -28,13 +28,24 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 					gap={4}
 					justifyContent="space-between"
 				>
-					<Link
-						hasTrailingIcon={false}
-						href={toHref(baseUrl)}
-						icon="grid"
+					<Box
+						alignItems="center"
+						display="flex"
+						gap={2}
 					>
-						Ma future commune
-					</Link>
+						<img
+							alt=""
+							height="36"
+							src={toHref(baseUrl, "favicon.svg")}
+							width="36"
+						/>
+						<Link
+							hasTrailingIcon={false}
+							href={toHref(baseUrl)}
+						>
+							Ma future commune
+						</Link>
+					</Box>
 					<Link
 						hasTrailingIcon={false}
 						href={toHref(baseUrl, "villes/")}
@@ -69,12 +80,14 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 					borderTopWidth={1}
 					paddingTop={6}
 				>
-					<Typography variant="caption">
-						Données publiques issues de l’INSEE, de la DGFiP, du Cerema, de Géorisques
-						et du ministère de l’Éducation nationale, sous Licence Ouverte Etalab 2.0.
-						Les montants affichés sont indicatifs et ne remplacent pas un avis
-						d’imposition ni une étude de sol.
-					</Typography>
+					<Card>
+						<Typography variant="caption">
+							Données publiques issues de l’INSEE, de la DGFiP, du Cerema, de
+							Géorisques et du ministère de l’Éducation nationale, sous Licence
+							Ouverte Etalab 2.0. Les montants affichés sont indicatifs et ne
+							remplacent pas un avis d’imposition ni une étude de sol.
+						</Typography>
+					</Card>
 				</Box>
 			</Stack>
 		</Box>

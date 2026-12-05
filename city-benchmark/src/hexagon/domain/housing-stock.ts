@@ -7,6 +7,8 @@ export type HousingStock = {
 	readonly mainResidences: number | undefined;
 	readonly ownerOccupied: number | undefined;
 	readonly secondaryResidences: number | undefined;
+	/** Occupied, unfurnished social-rental homes, as reported by census residents. */
+	readonly socialRented: number | undefined;
 	readonly vacantDwellings: number | undefined;
 	readonly year: number;
 };
@@ -20,6 +22,7 @@ export const getHousingShares = (stock: HousingStock) => {
 		houseShare: toShare(stock.houses, stock.dwellings),
 		ownerOccupiedShare: toShare(stock.ownerOccupied, stock.mainResidences),
 		secondaryResidenceShare: toShare(stock.secondaryResidences, stock.dwellings),
+		socialRentalShare: toShare(stock.socialRented, stock.mainResidences),
 		vacancyShare: toShare(stock.vacantDwellings, stock.dwellings),
 	};
 };

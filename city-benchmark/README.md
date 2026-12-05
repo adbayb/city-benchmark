@@ -1,6 +1,7 @@
 <br>
 <div align="center">
-    <h1>🏡 Ma future commune</h1>
+    <img src="https://raw.githubusercontent.com/adbayb/city-benchmark/main/city-benchmark/public/favicon.svg" alt="Logo Ma future commune" width="96" height="96">
+    <h1>Ma future commune</h1>
     <strong>Un site statique pour comparer les communes françaises avant d'y faire construire sa maison</strong>
 </div>
 <br>
@@ -8,18 +9,20 @@
 
 ## ✨ Fonctionnalités
 
-Saisissez le nom d'une commune pour afficher sa fiche :
+Choisissez une commune pour afficher sa fiche :
 
 - **Fiscalité locale** : taux global de taxe foncière (bâti, avec la part de la commune, de l’intercommunalité et des autres collectivités, et non bâti), taxe d'enlèvement des ordures ménagères, taxe d'habitation sur les résidences secondaires, et estimation de la taxe foncière d'une maison.
 - **Construire** : prix médian au m² et surface médiane des terrains à bâtir vendus sur trois ans, taux et estimation de la taxe d'aménagement, document d'urbanisme en vigueur (PLU, PLUi, carte communale ou RNU), zone ABC du prêt à taux zéro.
 - **Marché immobilier** : prix médians au m² des maisons et appartements, nombre de ventes.
-- **Population et logement** : évolution de la population sur une dizaine d'années, part de maisons, de propriétaires occupants, de logements vacants et de résidences secondaires.
+- **Population et logement** : évolution de la population, part de maisons, de propriétaires occupants, de logements vacants, de résidences secondaires et de locations dans le parc social.
 - **Revenus et emploi** : niveau de vie médian, taux de pauvreté, taux de chômage.
 - **Niveau d'éducation** : répartition de la population par diplôme le plus élevé.
 - **Écoles** : nombre d'écoles, de collèges et de lycées ouverts.
-- **Services et connectivité** : médecins, pharmacies, crèches, commerces, gares et autres équipements du quotidien, part des locaux raccordables à la fibre.
-- **Sécurité** : crimes et délits enregistrés, en nombre et pour 1 000 habitants.
-- **Risques** : risques recensés, zone sismique, potentiel radon, retrait-gonflement des argiles, arrêtés de catastrophe naturelle.
+- **Services et connectivité** : médecins, pharmacies, crèches, commerces, gares, police et gendarmerie, et part des locaux raccordables à la fibre.
+- **Transports** : lignes et stations en service ou en projet en Île-de-France ; ailleurs, trains SNCF programmés dans les horaires publiés. Les autres opérateurs, métros, tramways et projets hors Île-de-France ne sont pas couverts.
+- **Sécurité** : crimes et délits enregistrés, en nombre et en taux, dont les cambriolages pour 1 000 logements.
+- **Risques** : risques recensés, zone sismique, potentiel radon, retrait-gonflement des argiles et détail des reconnaissances de catastrophe naturelle.
+- **Score comparatif** : indice pondéré, expliqué sur une page dédiée, calculé lorsque les données et le nombre de communes comparables sont suffisants.
 
 Le site couvre les communes d'au moins 20 000 habitants et toutes les communes d'Île-de-France.
 
@@ -87,21 +90,23 @@ Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les pag
 
 ## 📚 Sources des données
 
-| Donnée                                       | Source                                                                                                                                                                           |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Communes, population, superficie             | [API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif)                                                                                                   |
-| Taux d'imposition locale                     | [DGFiP, fiscalité locale des particuliers (REI)](https://data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/)                                               |
-| Revenus, diplômes, chômage                   | [INSEE, API Melodi](https://portail-api.insee.fr/) (Filosofi, recensement de la population)                                                                                      |
-| Prix immobiliers                             | [Cerema, API DV3F](https://apidf-preprod.cerema.fr/) (issue des DVF)                                                                                                             |
-| Risques, sismicité, radon, catastrophes      | [Géorisques](https://www.georisques.gouv.fr/doc-api)                                                                                                                             |
-| Établissements scolaires                     | [Annuaire de l'éducation](https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/)                                                                              |
-| Ventes de terrains à bâtir                   | [DVF géolocalisées (Etalab)](https://files.data.gouv.fr/geo-dvf/)                                                                                                                |
-| Taxe d'aménagement                           | [DGFiP, délibérations de taxe d'aménagement](https://data.economie.gouv.fr/explore/dataset/delta_deliberation_tam_17_01_23/)                                                     |
-| Documents d'urbanisme                        | [Géoportail de l'urbanisme](https://www.geoportail-urbanisme.gouv.fr/)                                                                                                           |
-| Zonage ABC                                   | [Ministère du Logement](https://www.data.gouv.fr/fr/datasets/liste-des-communes-selon-le-zonage-abc/)                                                                            |
-| Fibre optique                                | [Arcep, Ma connexion internet](https://data.arcep.fr/fixe/maconnexioninternet/)                                                                                                  |
-| Équipements, population historique, logement | [INSEE, API Melodi](https://portail-api.insee.fr/) (BPE, recensement de la population)                                                                                           |
-| Délinquance enregistrée                      | [SSMSI](https://www.data.gouv.fr/fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/) |
+| Donnée                                       | Source                                                                                                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Communes, population, superficie             | [API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif)                                                                                                                   |
+| Taux d'imposition locale                     | [DGFiP, fiscalité locale des particuliers (REI)](https://data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/)                                                               |
+| Revenus, diplômes, chômage                   | [INSEE, API Melodi](https://portail-api.insee.fr/) (Filosofi, recensement de la population)                                                                                                      |
+| Prix immobiliers                             | [Cerema, API DV3F](https://apidf-preprod.cerema.fr/) (issue des DVF)                                                                                                                             |
+| Risques, sismicité, radon, catastrophes      | [Géorisques](https://www.georisques.gouv.fr/doc-api)                                                                                                                                             |
+| Établissements scolaires                     | [Annuaire de l'éducation](https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/)                                                                                              |
+| Ventes de terrains à bâtir                   | [DVF géolocalisées (Etalab)](https://files.data.gouv.fr/geo-dvf/)                                                                                                                                |
+| Taxe d'aménagement                           | [DGFiP, délibérations de taxe d'aménagement](https://data.economie.gouv.fr/explore/dataset/delta_deliberation_tam_17_01_23/)                                                                     |
+| Documents d'urbanisme                        | [Géoportail de l'urbanisme](https://www.geoportail-urbanisme.gouv.fr/)                                                                                                                           |
+| Zonage ABC                                   | [Ministère du Logement](https://www.data.gouv.fr/fr/datasets/liste-des-communes-selon-le-zonage-abc/)                                                                                            |
+| Fibre optique                                | [Arcep, Ma connexion internet](https://data.arcep.fr/fixe/maconnexioninternet/)                                                                                                                  |
+| Équipements, population historique, logement | [INSEE, API Melodi](https://portail-api.insee.fr/) (BPE, recensement de la population)                                                                                                           |
+| Délinquance enregistrée                      | [SSMSI](https://www.data.gouv.fr/fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/)                 |
+| Lignes et stations en Île-de-France          | [Île-de-France Mobilités : arrêts](https://data.iledefrance-mobilites.fr/explore/dataset/arrets-lignes/) et [projets](https://data.iledefrance-mobilites.fr/explore/dataset/projets_arrets_idf/) |
+| Trains SNCF                                  | [Horaires théoriques SNCF](https://www.data.gouv.fr/datasets/horaires-sncf/) et [gares de voyageurs](https://www.data.gouv.fr/datasets/gares-de-voyageurs-1/)                                    |
 
 Ces données sont publiées sous [Licence Ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Les montants affichés sont indicatifs.
 

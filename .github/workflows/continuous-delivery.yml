@@ -19,6 +19,8 @@ jobs:
         timeout-minutes: 5
         needs: integrate
         runs-on: ubuntu-latest
+        env:
+            CITY_DATA_SOURCE: fake
         permissions:
             contents: write
             id-token: write

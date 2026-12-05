@@ -11,10 +11,12 @@ export type { LandSale, LandSales } from "./domain/land-sales";
 export type { FacilityKind, LocalServices } from "./domain/local-services";
 export type { LocalTaxRates } from "./domain/local-tax-rates";
 export type { ClayShrinkSwellExposure, NaturalRisks } from "./domain/natural-risks";
+export type { NaturalDisasterEvent } from "./domain/natural-risks";
 export type { PlanningDocument, PlanningDocumentKind } from "./domain/planning-document";
 export type { PopulationHistory } from "./domain/population-history";
 export type { PropertyMarket, RealEstatePrices } from "./domain/real-estate-prices";
 export type { SchoolOffer } from "./domain/school-offer";
+export type { PlannedTransport, Transport, TransportLine } from "./domain/transport";
 export type { BroadbandCoveragePort } from "./ports/driven/broadband-coverage-port";
 export type { CityDataLookup } from "./ports/driven/city-data-lookup";
 export type { CityDirectoryPort } from "./ports/driven/city-directory-port";
@@ -33,6 +35,7 @@ export type { PlanningDocumentPort } from "./ports/driven/planning-document-port
 export type { PopulationHistoryPort } from "./ports/driven/population-history-port";
 export type { RealEstatePricesPort } from "./ports/driven/real-estate-prices-port";
 export type { SchoolOfferPort } from "./ports/driven/school-offer-port";
+export type { TransportPort } from "./ports/driven/transport-port";
 
 export type {
 	BroadbandOutput,

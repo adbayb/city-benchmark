@@ -41,6 +41,7 @@ const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> =
 		populationHistory: new FakeCityDataLookup(SAMPLE_POPULATION_HISTORY),
 		realEstatePrices: new FakeCityDataLookup(SAMPLE_REAL_ESTATE_PRICES),
 		schoolOffer: new FakeCityDataLookup(SAMPLE_SCHOOL_OFFER),
+		transport: new FakeCityDataLookup({}),
 		...overrides,
 	});
 };
@@ -170,6 +171,7 @@ describe("getCityProfiles with fake adapters", () => {
 			houseShare: 37.9,
 			ownerOccupiedShare: 47.4,
 			secondaryResidenceShare: 5.5,
+			socialRentalShare: 17.5,
 			vacancyShare: 8.2,
 			year: 2022,
 		});

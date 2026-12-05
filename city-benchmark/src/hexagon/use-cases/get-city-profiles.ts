@@ -2,6 +2,8 @@ import type { BroadbandCoverage } from "../domain/broadband-coverage";
 import { getFibreCoverageShare } from "../domain/broadband-coverage";
 import type { City } from "../domain/city";
 import { compareCitiesByName, getPopulationDensity, summarizeCity } from "../domain/city";
+import { benchmarkCities } from "../domain/city-score";
+import type { ScoreInput } from "../domain/city-score";
 import type { DevelopmentTax } from "../domain/development-tax";
 import { estimateDevelopmentTax, REFERENCE_FLOOR_AREA } from "../domain/development-tax";
 import type { EducationStatistics } from "../domain/education-statistics";
@@ -35,6 +37,7 @@ import type { PlanningDocumentPort } from "../ports/driven/planning-document-por
 import type { PopulationHistoryPort } from "../ports/driven/population-history-port";
 import type { RealEstatePricesPort } from "../ports/driven/real-estate-prices-port";
 import type { SchoolOfferPort } from "../ports/driven/school-offer-port";
+import type { TransportPort } from "../ports/driven/transport-port";
 import type {
 	BroadbandOutput,
 	CityProfileOutput,
@@ -65,6 +68,7 @@ export type GetCityProfilesDependencies = {
 	populationHistory: PopulationHistoryPort;
 	realEstatePrices: RealEstatePricesPort;
 	schoolOffer: SchoolOfferPort;
+	transport: TransportPort;
 };
 
 export class GetCityProfiles implements GetCityProfilesPort {
@@ -103,6 +107,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			populationHistoryByCode,
 			realEstatePricesByCode,
 			schoolOfferByCode,
+			transportByCode,
 		] = await Promise.all([
 			lookups.broadbandCoverage.findByCityCodes(cityCodes),
 			lookups.crimeStatistics.findByCityCodes(cityCodes),
@@ -120,9 +125,10 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			lookups.populationHistory.findByCityCodes(cityCodes),
 			lookups.realEstatePrices.findByCityCodes(cityCodes),
 			lookups.schoolOffer.findByCityCodes(cityCodes),
+			lookups.transport.findByCityCodes(cityCodes),
 		]);
 
-		return cities.map((city): CityProfileOutput => {
+		const profiles = cities.map((city): Omit<CityProfileOutput, "benchmark"> => {
 			const landSales = landSalesByCode.get(city.code);
 			const populationHistory = populationHistoryByCode.get(city.code);
 
@@ -150,10 +156,71 @@ export class GetCityProfiles implements GetCityProfilesPort {
 				realEstate: realEstatePricesByCode.get(city.code),
 				region: city.region,
 				schools: schoolOfferByCode.get(city.code),
+				transport: transportByCode.get(city.code),
+			});
+		});
+
+		const benchmarks = benchmarkCities(
+			profiles.map((profile) => {
+				return toScoreInput(profile);
+			}),
+		);
+
+		return profiles.map((profile) => {
+			return Object.assign(profile, {
+				benchmark: benchmarks.get(profile.code) ?? {
+					burglaryComparison: undefined,
+					score: undefined,
+					taxComparison: undefined,
+				},
 			});
 		});
 	}
 }
+
+const toScoreInput = (profile: Omit<CityProfileOutput, "benchmark">): ScoreInput => {
+	const burglary = profile.crime?.offences.find((offence) => {
+		return offence.label === "Cambriolages de logement";
+	});
+
+	const perTenThousand = (value: number | undefined, year: number | undefined) => {
+		return value === undefined || year === undefined || profile.population <= 0
+			? undefined
+			: { value: (value * 10_000) / profile.population, year };
+	};
+
+	const schoolCount =
+		profile.schools === undefined
+			? undefined
+			: profile.schools.primarySchools +
+				profile.schools.middleSchools +
+				profile.schools.highSchools;
+
+	return {
+		burglary:
+			burglary?.ratePerThousand === undefined || profile.crime === undefined
+				? undefined
+				: { value: burglary.ratePerThousand, year: profile.crime.year },
+		code: profile.code,
+		doctors: perTenThousand(
+			profile.localServices?.facilityCounts.generalPractitioner,
+			profile.localServices?.year,
+		),
+		schools: perTenThousand(schoolCount, 0),
+		stations: perTenThousand(
+			profile.localServices?.facilityCounts.trainStation,
+			profile.localServices?.year,
+		),
+		supermarkets: perTenThousand(
+			profile.localServices?.facilityCounts.supermarket,
+			profile.localServices?.year,
+		),
+		tax:
+			profile.localTaxes?.developedLandRate === undefined
+				? undefined
+				: { value: profile.localTaxes.developedLandRate, year: profile.localTaxes.year },
+	};
+};
 
 const toLocalTaxesOutput = (rates: LocalTaxRates | undefined): LocalTaxesOutput | undefined => {
 	if (rates === undefined) {

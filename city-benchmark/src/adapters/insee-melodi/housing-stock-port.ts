@@ -9,6 +9,7 @@ const MAIN_RESIDENCE = "DW_MAIN";
 const SECONDARY_RESIDENCE = "DW_SEC_DW_OCC";
 const VACANT = "DW_VAC";
 const OWNER = "100";
+const SOCIAL_RENTAL = "221";
 const HOUSE = "1";
 
 /** Census dwellings (INSEE): occupancy, tenure of main residences, and dwelling type. */
@@ -46,7 +47,7 @@ export class InseeMelodiHousingStock implements HousingStockPort {
 
 				const tenure = await fetchBreakdown(batch, "TSH", {
 					OCS: [MAIN_RESIDENCE],
-					TSH: [OWNER, TOTAL],
+					TSH: [OWNER, SOCIAL_RENTAL, TOTAL],
 				});
 
 				const dwellingType = await fetchBreakdown(batch, "TDW", {
@@ -63,10 +64,20 @@ export class InseeMelodiHousingStock implements HousingStockPort {
 
 					const stock: HousingStock = {
 						dwellings,
-						houses: dwellingType.get(cityCode)?.valuesByKey.get(HOUSE),
+						houses:
+							dwellingType.get(cityCode)?.year === year
+								? dwellingType.get(cityCode)?.valuesByKey.get(HOUSE)
+								: undefined,
 						mainResidences: valuesByKey.get(MAIN_RESIDENCE),
-						ownerOccupied: tenure.get(cityCode)?.valuesByKey.get(OWNER),
+						ownerOccupied:
+							tenure.get(cityCode)?.year === year
+								? tenure.get(cityCode)?.valuesByKey.get(OWNER)
+								: undefined,
 						secondaryResidences: valuesByKey.get(SECONDARY_RESIDENCE),
+						socialRented:
+							tenure.get(cityCode)?.year === year
+								? tenure.get(cityCode)?.valuesByKey.get(SOCIAL_RENTAL)
+								: undefined,
 						vacantDwellings: valuesByKey.get(VACANT),
 						year,
 					};

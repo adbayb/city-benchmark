@@ -1,7 +1,9 @@
+import type { CityBenchmark } from "../../domain/city-score";
 import type { HousingZone } from "../../domain/housing-zoning";
 import type { FacilityKind } from "../../domain/local-services";
-import type { ClayShrinkSwellExposure } from "../../domain/natural-risks";
+import type { ClayShrinkSwellExposure, NaturalDisasterEvent } from "../../domain/natural-risks";
 import type { PlanningDocumentKind } from "../../domain/planning-document";
+import type { Transport } from "../../domain/transport";
 import type { CitySummaryOutput, TerritoryOutput } from "./list-cities-port";
 
 export type BroadbandOutput = {
@@ -15,6 +17,7 @@ export type BroadbandOutput = {
 /** Each section is `undefined` when its source has no data for the commune. */
 export type CityProfileOutput = CitySummaryOutput & {
 	areaKm2: number | undefined;
+	benchmark: CityBenchmark;
 	broadband: BroadbandOutput | undefined;
 	crime: CrimeOutput | undefined;
 	/** Inhabitants per km². */
@@ -35,6 +38,7 @@ export type CityProfileOutput = CitySummaryOutput & {
 	realEstate: RealEstateOutput | undefined;
 	region: TerritoryOutput | undefined;
 	schools: SchoolsOutput | undefined;
+	transport: Transport | undefined;
 };
 
 export type CrimeOutput = {
@@ -86,6 +90,8 @@ export type HousingOutput = {
 	/** Relative to main residences. */
 	ownerOccupiedShare: number | undefined;
 	secondaryResidenceShare: number | undefined;
+	/** Occupied unfurnished social-rental homes as a share of main residences. */
+	socialRentalShare: number | undefined;
 	vacancyShare: number | undefined;
 	year: number;
 };
@@ -135,6 +141,7 @@ export type NaturalRisksOutput = {
 	clayShrinkSwellExposure: ClayShrinkSwellExposure | undefined;
 	hazards: readonly string[];
 	naturalDisasterCount: number | undefined;
+	naturalDisasterEvents: readonly NaturalDisasterEvent[] | undefined;
 	/** 1 (low) to 3 (significant). */
 	radonPotential: number | undefined;
 	/** 1 (very low) to 5 (strong). */

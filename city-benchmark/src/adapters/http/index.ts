@@ -1,8 +1,9 @@
-export type { GetJson, GetText, HttpClientOptions } from "./http-client";
-export { createJsonClient, createTextClient, HttpError } from "./http-client";
+export type { GetBytes, GetJson, GetText, HttpClientOptions } from "./http-client";
+export { createBytesClient, createJsonClient, createTextClient, HttpError } from "./http-client";
 export { lookupInBatches } from "./lookup-in-batches";
 
 export {
+	iterateCsv,
 	parseCsv,
 	toArray,
 	toNumber,

@@ -24,18 +24,21 @@ import {
 	SAMPLE_POPULATION_HISTORY,
 	SAMPLE_REAL_ESTATE_PRICES,
 	SAMPLE_SCHOOL_OFFER,
+	SAMPLE_TRANSPORT,
 } from "../adapters/fake/samples";
 import { GeoApiGouvCityDirectory } from "../adapters/geo-api-gouv/city-directory-port";
 import { GeoDvfLandSales } from "../adapters/geo-dvf/land-sales-port";
 import { GeoportailUrbanismePlanningDocument } from "../adapters/geoportail-urbanisme/planning-document-port";
 import { GeorisquesNaturalRisks } from "../adapters/georisques/natural-risks-port";
-import { createJsonClient, createTextClient } from "../adapters/http";
+import { createBytesClient, createJsonClient, createTextClient } from "../adapters/http";
+import { IleDeFranceMobilitesTransport } from "../adapters/ile-de-france-mobilites/transport-port";
 import { InseeMelodiEducationStatistics } from "../adapters/insee-melodi/education-statistics-port";
 import { InseeMelodiEmploymentStatistics } from "../adapters/insee-melodi/employment-statistics-port";
 import { InseeMelodiHousingStock } from "../adapters/insee-melodi/housing-stock-port";
 import { InseeMelodiIncomeStatistics } from "../adapters/insee-melodi/income-statistics-port";
 import { InseeMelodiLocalServices } from "../adapters/insee-melodi/local-services-port";
 import { InseeMelodiPopulationHistory } from "../adapters/insee-melodi/population-history-port";
+import { SncfTransport } from "../adapters/sncf/transport-port";
 import { GetCityProfiles, ListCities } from "../hexagon";
 import type {
 	GetCityProfilesDependencies,
@@ -92,6 +95,7 @@ const createFakeDependencies = (): GetCityProfilesDependencies => {
 		populationHistory: new FakeCityDataLookup(SAMPLE_POPULATION_HISTORY),
 		realEstatePrices: new FakeCityDataLookup(SAMPLE_REAL_ESTATE_PRICES),
 		schoolOffer: new FakeCityDataLookup(SAMPLE_SCHOOL_OFFER),
+		transport: new FakeCityDataLookup(SAMPLE_TRANSPORT),
 	};
 };
 
@@ -102,6 +106,17 @@ const createRealDependencies = (): GetCityProfilesDependencies => {
 	const dataEconomie = createJsonClient({ concurrency: 2 });
 	const dataGouvTabular = createJsonClient({ concurrency: 2 });
 	const currentYear = new Date().getFullYear();
+
+	const regionalTransport = new IleDeFranceMobilitesTransport({
+		getGeoJson: geoApi,
+		getTransportJson: createJsonClient({ concurrency: 2, timeoutMs: 120_000 }),
+	});
+
+	const nationalTransport = new SncfTransport({
+		getBytes: createBytesClient({ timeoutMs: 120_000 }),
+		getJson: createJsonClient({ timeoutMs: 120_000 }),
+		today: new Date().toISOString().slice(0, 10),
+	});
 
 	return {
 		broadbandCoverage: new ArcepBroadbandCoverage(createTextClient({ timeoutMs: 120_000 })),
@@ -136,6 +151,16 @@ const createRealDependencies = (): GetCityProfilesDependencies => {
 		populationHistory: new InseeMelodiPopulationHistory(inseeMelodi),
 		realEstatePrices: new CeremaDv3fRealEstatePrices(createJsonClient({ concurrency: 4 })),
 		schoolOffer: new DataEducationGouvSchoolOffer(createJsonClient({ concurrency: 2 })),
+		transport: {
+			async findByCityCodes(cityCodes) {
+				const [national, regional] = await Promise.all([
+					nationalTransport.findByCityCodes(cityCodes),
+					regionalTransport.findByCityCodes(cityCodes),
+				]);
+
+				return new Map([...national, ...regional]);
+			},
+		},
 	};
 };
 

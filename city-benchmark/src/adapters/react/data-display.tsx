@@ -1,4 +1,4 @@
-import { Box, Card, Typography } from "@adbayb/design-system";
+import { Box, Card, Link, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 
@@ -8,11 +8,12 @@ type KeyFigureProps = {
 	label: string;
 	hint?: string | undefined;
 	icon: IconName;
+	sourceHref?: string | undefined;
 	/** `undefined` renders the unavailable state. */
 	value: string | undefined;
 };
 
-export const KeyFigure = ({ label, hint, icon, value }: KeyFigureProps) => {
+export const KeyFigure = ({ label, hint, icon, sourceHref, value }: KeyFigureProps) => {
 	return (
 		<Card
 			label={label}
@@ -26,7 +27,16 @@ export const KeyFigure = ({ label, hint, icon, value }: KeyFigureProps) => {
 				fontWeight="bold"
 				lineHeight="tight"
 			>
-				{value ?? UNAVAILABLE_LABEL}
+				{value !== undefined && sourceHref !== undefined ? (
+					<Link
+						hasTrailingIcon={false}
+						href={sourceHref}
+					>
+						{value}
+					</Link>
+				) : (
+					(value ?? UNAVAILABLE_LABEL)
+				)}
 			</Box>
 			{hint !== undefined && <Typography variant="caption">{hint}</Typography>}
 		</Card>

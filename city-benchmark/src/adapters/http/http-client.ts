@@ -1,3 +1,5 @@
+/** Fetches a URL and resolves with its binary body. */
+export type GetBytes = (url: string) => Promise<Uint8Array>;
 /** Fetches a URL and resolves with its parsed JSON body; rejects once retries are exhausted. */
 export type GetJson = (url: string) => Promise<unknown>;
 /** Fetches a URL and resolves with its raw text body (e.g. CSV files); rejects like `GetJson`. */
@@ -55,6 +57,18 @@ export const createJsonClient = (options: HttpClientOptions = {}): GetJson => {
 export const createTextClient = (options: HttpClientOptions = {}): GetText => {
 	return createHttpClient(options, "text/csv, text/plain, */*", async (response) => {
 		return response.text();
+	});
+};
+
+/**
+ * Same queue and retries as `createJsonClient`, for binary files.
+ *
+ * @param options - The queue, retry, and transport settings.
+ * @returns A function fetching a URL as bytes.
+ */
+export const createBytesClient = (options: HttpClientOptions = {}): GetBytes => {
+	return createHttpClient(options, "application/octet-stream", async (response) => {
+		return new Uint8Array(await response.arrayBuffer());
 	});
 };
 

@@ -10,6 +10,7 @@ const ROUTES = [
 	{ entrypoint: "cities.astro", pattern: "/villes" },
 	{ entrypoint: "city.astro", pattern: "/ville/[slug]" },
 	{ entrypoint: "not-found.astro", pattern: "/404" },
+	{ entrypoint: "score.astro", pattern: "/score" },
 ];
 
 const adapterRoutes = (): AstroIntegration => {

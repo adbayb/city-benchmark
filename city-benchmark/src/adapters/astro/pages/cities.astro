@@ -41,7 +41,7 @@ const cities = await listCities();
 				let hasMatch = false;
 
 				for (const link of section.querySelectorAll("a")) {
-					const isMatch = normalize(link.textContent ?? "").includes(query);
+					const isMatch = link.getAttribute("href") === query || normalize(link.textContent ?? "").includes(query);
 
 					link.hidden = !isMatch;
 					hasMatch ||= isMatch;

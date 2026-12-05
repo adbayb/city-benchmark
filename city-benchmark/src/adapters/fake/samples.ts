@@ -16,6 +16,7 @@ import type {
 	PopulationHistory,
 	RealEstatePrices,
 	SchoolOffer,
+	Transport,
 } from "../../hexagon";
 
 /*
@@ -54,6 +55,14 @@ export const SAMPLE_CITIES: readonly City[] = [
 		region: { name: "Bretagne", code: "53" },
 	},
 ];
+
+export const SAMPLE_TRANSPORT: Readonly<Record<string, Transport>> = {
+	"44109": {
+		lines: [{ name: "Nantes - La Rochelle", mode: "Train", stations: ["Nantes"] }],
+		planned: undefined,
+		source: "sncf",
+	},
+};
 
 export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 	"44109": {
@@ -144,6 +153,7 @@ export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 		clayShrinkSwellExposure: "medium",
 		hazards: ["Inondation", "Mouvement de terrain", "Phénomène lié à l'atmosphère"],
 		naturalDisasterCount: 12,
+		naturalDisasterEvents: undefined,
 		radonPotential: 3,
 		seismicZone: 3,
 	},
@@ -151,6 +161,7 @@ export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 		clayShrinkSwellExposure: "low",
 		hazards: ["Inondation", "Submersion marine", "Phénomène lié à l'atmosphère"],
 		naturalDisasterCount: 8,
+		naturalDisasterEvents: undefined,
 		radonPotential: 3,
 		seismicZone: 2,
 	},
@@ -158,6 +169,7 @@ export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 		clayShrinkSwellExposure: "none",
 		hazards: ["Inondation", "Mouvement de terrain", "Séisme", "Avalanche"],
 		naturalDisasterCount: 15,
+		naturalDisasterEvents: undefined,
 		radonPotential: 2,
 		seismicZone: 4,
 	},
@@ -219,9 +231,11 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 			bakery: 190,
 			childcare: 160,
 			dentist: 260,
+			gendarmerie: 1,
 			generalPractitioner: 380,
 			hospital: 9,
 			pharmacy: 110,
+			police: 2,
 			postOffice: 14,
 			supermarket: 60,
 			swimmingPool: 12,
@@ -234,9 +248,11 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 			bakery: 40,
 			childcare: 25,
 			dentist: 50,
+			gendarmerie: 1,
 			generalPractitioner: 70,
 			hospital: 2,
 			pharmacy: 20,
+			police: 1,
 			postOffice: 3,
 			supermarket: 14,
 			swimmingPool: 2,
@@ -294,6 +310,7 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		mainResidences: 172_000,
 		ownerOccupied: 63_000,
 		secondaryResidences: 4000,
+		socialRented: 35_000,
 		vacantDwellings: 14_000,
 		year: 2022,
 	},
@@ -303,6 +320,7 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		mainResidences: 28_500,
 		ownerOccupied: 13_500,
 		secondaryResidences: 1800,
+		socialRented: 5000,
 		vacantDwellings: 2700,
 		year: 2022,
 	},
@@ -312,6 +330,7 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		mainResidences: 63_000,
 		ownerOccupied: 30_000,
 		secondaryResidences: 4500,
+		socialRented: 12_000,
 		vacantDwellings: 4500,
 		year: 2022,
 	},

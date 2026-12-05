@@ -1,0 +1,48 @@
+---
+import { Link, Stack, Typography } from "@adbayb/design-system";
+import Layout from "../layout.astro";
+import { PageLayout as SiteLayout } from "../../react/page-layout";
+import { isDemoData } from "../../../startup/astro";
+---
+
+<Layout title="Calcul du score | Ma future commune" description="Méthode et limites du score comparatif des communes.">
+	<SiteLayout baseUrl={import.meta.env.BASE_URL} isDemoData={isDemoData}>
+		<Stack alignItems="stretch" gap={4}>
+			<Typography variant="title">Comment est calculé le score ?</Typography>
+			<Typography variant="body">
+				Le score est un indice relatif sur 100, calculé à la génération du site. Il compare
+				uniquement les communes couvertes : toutes celles d’Île-de-France et les communes
+				d’au moins 20 000 habitants ailleurs. Ce n’est ni une moyenne nationale ni une
+				évaluation officielle de la qualité de vie.
+			</Typography>
+			<Typography variant="body">
+				Chaque indicateur est classé parmi les communes disposant de la même année de données.
+				Le rang, de 0 à 100, est ensuite pondéré : taxe foncière bâtie 30 %, cambriolages
+				par 1 000 logements 30 %, médecins généralistes 10 %, établissements scolaires 10 %,
+				gares 10 % et supermarchés ou hypermarchés 10 %. Les quatre derniers sont rapportés
+				à 10 000 habitants. Les ex aequo reçoivent leur rang moyen.
+			</Typography>
+			<Typography variant="body">
+				Un taux fiscal ou de cambriolage plus faible améliore le score ; davantage
+				d’équipements par habitant l’améliore aussi. Le score n’est affiché que si les six
+				indicateurs sont disponibles et comparables à au moins dix communes. Il ne mesure
+				pas l’efficacité réelle des dépenses publiques : le taux fiscal est un indicateur
+				imparfait du coût et dépend de la valeur locative du bien.
+			</Typography>
+			<Typography variant="body">
+				Les établissements scolaires sont comparés à partir de l’annuaire consulté lors
+				de la génération, sans année de référence affichée. Les autres
+				indicateurs sont comparés entre observations de même année.
+			</Typography>
+			<Typography variant="body">
+				Les nombres d’équipements ne mesurent ni leur accessibilité, ni leur capacité, ni
+				leur qualité ; les communes voisines ne sont pas prises en compte. Les infractions
+				enregistrées dépendent aussi des signalements. Le score ne prédit pas le risque
+				d’une parcelle et ne remplace pas une visite ou une étude locale.
+			</Typography>
+			<Link href={`${import.meta.env.BASE_URL.replace(/\/?$/u, "/")}villes/`}>
+				Parcourir les communes
+			</Link>
+		</Stack>
+	</SiteLayout>
+</Layout>

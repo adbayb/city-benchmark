@@ -1,4 +1,4 @@
-import { Box, Card, Grid, Link, Stack, TextInput, Typography } from "@adbayb/design-system";
+import { Box, Card, Grid, Link, Select, Stack, Typography } from "@adbayb/design-system";
 import type { CitySummaryOutput } from "../../hexagon";
 import { formatInteger, getCityHref, toHref } from "./format";
 import { PageLayout } from "./page-layout";
@@ -6,7 +6,6 @@ import { SubmitButton } from "./submit-button";
 
 export const SEARCH_FORM_ID = "recherche-commune";
 export const SEARCH_INPUT_NAME = "commune";
-export const CITY_OPTIONS_ID = "communes";
 
 type HomePageProps = {
 	baseUrl: string;
@@ -38,7 +37,7 @@ export const HomePage = ({ baseUrl, cities, isDemoData }: HomePageProps) => {
 				>
 					<Typography variant="title">Où faire construire votre maison ?</Typography>
 					<Typography variant="body">
-						{`Saisissez le nom d'une commune pour découvrir sa fiscalité, son marché immobilier, le niveau de vie de ses habitants, ses écoles et les risques de son territoire. ${formatInteger(cities.length)} communes sont disponibles.`}
+						{`Choisissez une commune pour découvrir sa fiscalité, son marché immobilier, le niveau de vie de ses habitants, ses écoles et les risques de son territoire. ${formatInteger(cities.length)} communes sont disponibles.`}
 					</Typography>
 				</Stack>
 				<Box
@@ -55,27 +54,20 @@ export const HomePage = ({ baseUrl, cities, isDemoData }: HomePageProps) => {
 						flexBasis="20rem"
 						flexGrow={1}
 					>
-						<TextInput
+						<label htmlFor="commune-select">Commune</label>
+						<Select
+							id="commune-select"
 							name={SEARCH_INPUT_NAME}
-							accessibilityLabel="Nom de la commune"
-							icon="search"
-							placeholder="Nantes, Annecy, Vannes…"
+							options={cities.map((city) => {
+								return {
+									label: getCityOptionLabel(city),
+									value: getCityHref(baseUrl, city.slug),
+								};
+							})}
+							placeholder="Choisir une commune"
 						/>
 					</Box>
 					<SubmitButton>Voir la commune</SubmitButton>
-					<datalist id={CITY_OPTIONS_ID}>
-						{cities.map((city) => {
-							return (
-								<option
-									key={city.code}
-									data-href={getCityHref(baseUrl, city.slug)}
-									value={getCityOptionLabel(city)}
-								>
-									{getCityOptionLabel(city)}
-								</option>
-							);
-						})}
-					</datalist>
 				</Box>
 				<Stack
 					alignItems="stretch"

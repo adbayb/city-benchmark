@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { InseeMelodiEducationStatistics } from "./education-statistics-port";
+import { InseeMelodiHousingStock } from "./housing-stock-port";
 import { InseeMelodiIncomeStatistics } from "./income-statistics-port";
 
 const observation = (geo: string, year: string, dimensions: object, value: null | number) => {
@@ -81,5 +82,35 @@ describe("inseeMelodiEducationStatistics with a stubbed API", () => {
 			secondary: 20,
 			year: 2021,
 		});
+	});
+});
+
+describe("inseeMelodiHousingStock with a stubbed API", () => {
+	test("should include occupied unfurnished social rentals for the census year", async () => {
+		const getJson = vi
+			.fn()
+			.mockResolvedValueOnce({
+				observations: [
+					observation("78490", "2023", { OCS: "_T" }, 100),
+					observation("78490", "2023", { OCS: "DW_MAIN" }, 90),
+				],
+			})
+			.mockResolvedValueOnce({
+				observations: [
+					observation("78490", "2023", { TSH: "100" }, 50),
+					observation("78490", "2023", { TSH: "221" }, 20),
+				],
+			})
+			.mockResolvedValueOnce({
+				observations: [observation("78490", "2023", { TDW: "1" }, 40)],
+			});
+
+		const result = await new InseeMelodiHousingStock(getJson).findByCityCodes(["78490"]);
+
+		expect(result.get("78490")?.socialRented).toBe(20);
+
+		expect(new URL(String(getJson.mock.calls[1]?.[0])).searchParams.getAll("TSH")).toContain(
+			"221",
+		);
 	});
 });

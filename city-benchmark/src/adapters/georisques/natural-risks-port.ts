@@ -1,4 +1,9 @@
-import type { ClayShrinkSwellExposure, NaturalRisks, NaturalRisksPort } from "../../hexagon";
+import type {
+	ClayShrinkSwellExposure,
+	NaturalDisasterEvent,
+	NaturalRisks,
+	NaturalRisksPort,
+} from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
 
@@ -34,9 +39,19 @@ export class GeorisquesNaturalRisks implements NaturalRisksPort {
 					fetchData("gaspar/risques", cityCode),
 					fetchData("zonage_sismique", cityCode),
 					fetchData("radon", cityCode),
-					fetchData("gaspar/catnat", cityCode, "&page=1&page_size=1"),
+					fetchData("gaspar/catnat", cityCode, "&page=1&page_size=100"),
 					fetchData("resultats_rapport_risque", cityCode),
 				]);
+
+				const disasterEvents = await toDisasterEvents(disasters.response, async (page) => {
+					const result = await fetchData(
+						"gaspar/catnat",
+						cityCode,
+						`&page=${page}&page_size=100`,
+					);
+
+					return result.response;
+				});
 
 				const risks: NaturalRisks = {
 					clayShrinkSwellExposure: toClayShrinkSwellExposure(
@@ -44,6 +59,7 @@ export class GeorisquesNaturalRisks implements NaturalRisksPort {
 					),
 					hazards: toHazards(hazards.firstItem.risques_detail),
 					naturalDisasterCount: toNumber(disasters.response.results),
+					naturalDisasterEvents: disasterEvents,
 					radonPotential: toNumber(radon.firstItem.classe_potentiel),
 					seismicZone: toNumber(
 						DIGIT_PATTERN.exec(toText(seismicity.firstItem.zone_sismicite) ?? "")?.[0],
@@ -56,6 +72,50 @@ export class GeorisquesNaturalRisks implements NaturalRisksPort {
 		});
 	}
 }
+
+const toDisasterEvents = async (
+	firstPage: Record<string, unknown>,
+	fetchPage: (page: number) => Promise<Record<string, unknown>>,
+): Promise<readonly NaturalDisasterEvent[] | undefined> => {
+	const count = toNumber(firstPage.results);
+	const totalPages = toNumber(firstPage.total_pages);
+
+	if (count === undefined || totalPages === undefined || totalPages > 100) {
+		return undefined;
+	}
+
+	const rows = [...toArray(firstPage.data)];
+
+	for (let page = 2; page <= totalPages; page += 1) {
+		const response = await fetchPage(page);
+
+		rows.push(...toArray(response.data));
+	}
+
+	if (rows.length !== count) {
+		throw new Error("Géorisques : liste des arrêtés CatNat incomplète");
+	}
+
+	const events = rows.flatMap((row): NaturalDisasterEvent[] => {
+		const record = toRecord(row);
+		const date = toText(record.date_debut_evt);
+		const hazard = toText(record.libelle_risque_jo);
+
+		return date === undefined || hazard === undefined ? [] : [{ date, hazard }];
+	});
+
+	if (events.length !== count) {
+		return undefined;
+	}
+
+	return events.toSorted((left, right) => {
+		return right.date
+			.split("/")
+			.toReversed()
+			.join("")
+			.localeCompare(left.date.split("/").toReversed().join(""));
+	});
+};
 
 const DIGIT_PATTERN = /\d/u;
 
