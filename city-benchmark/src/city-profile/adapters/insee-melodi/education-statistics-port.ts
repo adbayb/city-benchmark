@@ -5,7 +5,7 @@ import { fetchLatestMelodiValues } from "./melodi";
 
 /** Highest diploma (`EDUC` modalities) to domain levels; aggregates are fallbacks for their parts. */
 const LEVELS: Record<Exclude<keyof EducationStatistics, "year">, readonly string[][]> = {
-	baccalaureate: [["350T351_RP", "400_RP"]],
+	baccalaureate: [["350T351_RP"]],
 	higherEducation: [["500T702_RP"], ["500_RP", "600_RP", "700_RP"]],
 	noDiploma: [["001T100_RP"]],
 	secondary: [["200_RP", "300_RP"]],
