@@ -1,8 +1,9 @@
 {
 	"name": "city-benchmark",
 	"version": "0.0.0",
-	"description": "A city benchmark website",
-	"homepage": "https://github.com/adbayb/city-benchmark/tree/main/city-benchmark#readme",
+	"private": true,
+	"description": "Ma future commune : un site statique pour comparer les communes françaises avant d'y faire construire sa maison",
+	"homepage": "https://adbayb.github.io/city-benchmark/",
 	"bugs": "https://github.com/adbayb/city-benchmark/issues",
 	"license": "MIT",
 	"author": "Ayoub Adib <adbayb@gmail.com> (https://twitter.com/adbayb)",
@@ -11,32 +12,25 @@
 		"url": "git@github.com:adbayb/city-benchmark.git",
 		"directory": "city-benchmark"
 	},
-	"files": [
-		"dist"
-	],
 	"type": "module",
-	"sideEffects": false,
-	"exports": {
-		"source": "./src/index.ts",
-		"types": "./dist/index.d.ts",
-		"require": "./dist/index.cjs",
-		"import": "./dist/index.mjs",
-		"default": "./dist/index.mjs"
-	},
-	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org"
-	},
 	"scripts": {
-		"build": "pnpm clean && quickbundle build",
-		"clean": "rm -rf dist",
-		"prepublishOnly": "pnpm build",
-		"start": "pnpm watch",
-		"test": "vitest --passWithNoTests --typecheck --reporter=verbose",
-		"watch": "quickbundle watch"
+		"build": "pnpm prepare:public && astro build",
+		"prepare:public": "mkdir -p public && cp -R ./node_modules/@adbayb/design-system/public/. ./public/",
+		"start": "astro preview",
+		"test": "vitest --run --passWithNoTests --typecheck --reporter=verbose",
+		"watch": "pnpm prepare:public && astro dev"
+	},
+	"dependencies": {
+		"@adbayb/design-system": "^0.2.1",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
-		"quickbundle": "3.2.3",
+		"@astrojs/react": "7.1.9",
+		"@types/node": "26.6.11",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"astro": "7.4.14",
 		"vitest": "5.1.2"
 	}
 }

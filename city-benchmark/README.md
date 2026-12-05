@@ -1,42 +1,108 @@
 <br>
 <div align="center">
-    <h1>📦 city-benchmark</h1>
-    <strong>A city benchmark website</strong>
+    <h1>🏡 Ma future commune</h1>
+    <strong>Un site statique pour comparer les communes françaises avant d'y faire construire sa maison</strong>
 </div>
 <br>
 <br>
 
-## ✨ Features
+## ✨ Fonctionnalités
 
-TODO
+Saisissez le nom d'une commune pour afficher sa fiche :
+
+- **Fiscalité locale** : taux de taxe foncière (bâti et non bâti), taxe d'enlèvement des ordures ménagères, taxe d'habitation sur les résidences secondaires, et estimation de la taxe foncière d'une maison.
+- **Marché immobilier** : prix médians au m² des maisons et appartements, nombre de ventes.
+- **Revenus et emploi** : niveau de vie médian, taux de pauvreté, taux de chômage.
+- **Niveau d'éducation** : répartition de la population par diplôme le plus élevé.
+- **Écoles** : nombre d'écoles, de collèges et de lycées ouverts.
+- **Risques** : risques recensés, zone sismique, potentiel radon, arrêtés de catastrophe naturelle.
+
+Le site est généré à la construction (Astro) : chaque commune a sa page HTML, sans JavaScript côté client hormis deux petits scripts d'amélioration progressive pour la recherche. Sans JavaScript, la recherche renvoie vers la liste des communes.
 
 <br>
 
-## 🚀 Usage
+## 🚀 Utilisation
 
-This section introduces the `city-benchmark` essentials by walking through its main commands:
+0️⃣ Installer les dépendances (Node et pnpm indiqués par `devEngines` dans `package.json`) :
 
-0️⃣ ...
-1️⃣ ...
-2️⃣ ...
-3️⃣ ...
+```bash
+pnpm install
+```
+
+1️⃣ Construire le site avec les données de démonstration (hors ligne, rapide) :
+
+```bash
+CITY_DATA_SOURCE=fake pnpm build
+```
+
+2️⃣ Construire le site avec les données publiques (plusieurs dizaines de minutes, limité par le débit des API) :
+
+```bash
+CITY_MIN_POPULATION=20000 pnpm build
+```
+
+3️⃣ Prévisualiser le site généré dans `city-benchmark/dist` :
+
+```bash
+pnpm start
+```
+
+| Variable              | Valeurs          | Défaut  | Rôle                                                     |
+| --------------------- | ---------------- | ------- | -------------------------------------------------------- |
+| `CITY_DATA_SOURCE`    | `real` \| `fake` | `real`  | Source des données : API publiques ou échantillon local. |
+| `CITY_MIN_POPULATION` | entier           | `20000` | Population minimale d'une commune pour avoir une fiche.  |
+
+### Publication sur GitHub Pages
+
+Le job `deploy` du workflow `.github/workflows/continuous-delivery.yml` construit le site avec les données publiques et le déploie à chaque push sur `main`, chaque mois (actualisation des données) ou à la demande. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/city-benchmark/` (voir `base` dans `astro.config.ts`).
 
 <br>
 
 ## 🏗️ Architecture
 
-TODO
+Le code suit une architecture hexagonale, regroupée dans la tranche `src/city-profile/` :
+
+```
+src/
+├── city-profile/
+│   ├── hexagon/            # Cœur métier, sans entrée/sortie
+│   │   ├── domain/         # Types et règles (estimation de la taxe foncière, parts, densité…)
+│   │   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
+│   │   ├── ports/driven/   # Contrats des sources de données
+│   │   └── use-cases/      # ListCities, GetCityProfiles
+│   ├── adapters/           # Un dossier par API publique, `fake/` pour les échantillons,
+│   │                       # `react/` pour les vues et `astro/` pour la mise en page
+│   └── startup/astro.ts    # Racine de composition : choisit les adaptateurs selon l'environnement
+└── pages/                  # Routes Astro, simples adaptateurs pilotes
+```
+
+Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Une source indisponible n'interrompt pas la construction : la section concernée affiche « Donnée indisponible ».
+
+<br>
+
+## 📚 Sources des données
+
+| Donnée                                  | Source                                                                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Communes, population, superficie        | [API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif)                                                     |
+| Taux d'imposition locale                | [DGFiP, fiscalité locale des particuliers (REI)](https://data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/) |
+| Revenus, diplômes, chômage              | [INSEE, API Melodi](https://portail-api.insee.fr/) (Filosofi, recensement de la population)                                        |
+| Prix immobiliers                        | [Cerema, API DV3F](https://apidf-preprod.cerema.fr/) (issue des DVF)                                                               |
+| Risques, sismicité, radon, catastrophes | [Géorisques](https://www.georisques.gouv.fr/doc-api)                                                                               |
+| Établissements scolaires                | [Annuaire de l'éducation](https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/)                                |
+
+Ces données sont publiées sous [Licence Ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Les montants affichés sont indicatifs.
 
 <br>
 
 ## ✍️ Contribution
 
-We're open to new contributions, you can find more details [here](https://github.com/adbayb/city-benchmark/blob/main/CONTRIBUTING.md).
+Les contributions sont les bienvenues : voir le [guide de contribution](https://github.com/adbayb/city-benchmark/blob/main/CONTRIBUTING.md).
 
 <br>
 
-## 📖 License
+## 📖 Licence
 
-[MIT](https://github.com/adbayb/city-benchmark/blob/main/LICENSE "License MIT")
+[MIT](https://github.com/adbayb/city-benchmark/blob/main/LICENSE "Licence MIT")
 
 <br>

@@ -1,0 +1,35 @@
+import { describe, expect, test, vi } from "vitest";
+import { DataEconomieGouvLocalTaxRates } from "./local-tax-rates-port";
+
+describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
+	test("should query the rates of the latest fiscal year", async () => {
+		const getJson = vi
+			.fn()
+			.mockResolvedValueOnce({ results: [{ exercice: "2024" }] })
+			.mockResolvedValueOnce({
+				results: [
+					{
+						insee_com: "44109",
+						taux_global_tfb: 46.9,
+						taux_global_tfnb: "60,2",
+						// oxlint-disable-next-line unicorn/no-null -- The API returns `null` for missing rates.
+						taux_global_th: null,
+						taux_plein_teom: 0,
+					},
+				],
+			});
+
+		const result = await new DataEconomieGouvLocalTaxRates(getJson).findByCityCodes(["44109"]);
+		const where = new URL(String(getJson.mock.calls[1]?.[0])).searchParams.get("where");
+
+		expect(where).toBe('insee_com IN ("44109") AND exercice="2024"');
+
+		expect(result.get("44109")).toStrictEqual({
+			developedLand: 46.9,
+			secondaryHousing: undefined,
+			undevelopedLand: 60.2,
+			wasteCollection: undefined,
+			year: 2024,
+		});
+	});
+});

@@ -146,3 +146,8 @@ vite.config.ts.timestamp-*
 .DS_Store
 .turbo
 test-results
+
+# Astro
+.astro
+# Design system fonts, copied at build time
+city-benchmark/public/

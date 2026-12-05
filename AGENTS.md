@@ -9,10 +9,10 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 
 - `city-benchmark`: A city benchmark website.
 - Repository: `git@github.com:adbayb/city-benchmark.git` (`adbayb/city-benchmark`).
-- `city-benchmark/`: publishable package (`src/index.ts`; colocated `src/*.test.ts` via vitest; `exports` point to `dist/**`; built with quickbundle).
-- `examples/*/`: private playgrounds consuming the package via `workspace:` (excluded from the check build).
-- `tools/*/`: private local tooling.
-- Root configs: `oxlint.config.ts`/`oxfmt.config.ts` re-export `@adbayb/stack` presets; `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
+- `city-benchmark/`: private Astro static site (React views, `@adbayb/design-system`, zero client JS besides inline progressive-enhancement scripts), deployed to GitHub Pages at `https://adbayb.github.io/city-benchmark/` by the `deploy` job of `.github/workflows/continuous-delivery.yml`. Content is in French.
+- `city-benchmark/src/city-profile/`: hexagonal slice. `hexagon/` (domain, driver/driven ports, use cases; no I/O) is imported by adapters/startup only through `hexagon/index.ts`; `adapters/` holds API clients (one folder per provider), `fake/` samples, `react/` views, `astro/` layout; `startup/astro.ts` is the composition root. `src/pages/*.astro` stay thin driver adapters.
+- Build data source: `CITY_DATA_SOURCE=fake` uses offline samples (CI, `.github/workflows/workflow.yml`); `real` (default) calls the public APIs at build time. `CITY_MIN_POPULATION` (default 20000) bounds covered communes. Both are declared in `turbo.json` `env`.
+- Root configs: `oxlint.config.ts` extends the `@adbayb/stack` preset (Astro override), `oxfmt.config.ts` re-exports its preset; `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
 - Workspace: `city-benchmark`, `examples/*`, `tools/*` (`pnpm-workspace.yaml`, `saveExact`). Add nested `AGENTS.md` for package-specific rules; nearest wins.
 
 ## Instruction precedence
@@ -29,7 +29,7 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 
 Root scripts are thin wrappers; use them, not raw tools.
 
-- `pnpm build` -> `stack build`: cached turbo build to `dist/**` via quickbundle.
+- `pnpm build` -> `stack build`: cached turbo build of the static site to `city-benchmark/dist/**` via Astro (`CITY_DATA_SOURCE=fake pnpm build` works offline).
 - `pnpm check` -> `stack check`: build + dependency/template/format/code checks; commit checks are separate (`--filter commit` or hook).
 - `pnpm fix` -> `stack fix`: cached build, then oxlint + oxfmt autofix.
 - `pnpm test` -> `stack test`: turbo tests, build first.

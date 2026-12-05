@@ -1,0 +1,30 @@
+import { describe, expect, test } from "vitest";
+import { FakeCityDirectory } from "../../adapters/fake/city-directory";
+import { SAMPLE_CITIES } from "../../adapters/fake/samples";
+import type { City } from "../domain/city";
+import { ListCities } from "./list-cities";
+
+describe("listCities with a fake directory", () => {
+	test("should list communes by name with unique slugs", async () => {
+		const homonym: City = {
+			name: "Nantes",
+			areaKm2: 1.1,
+			code: "85191",
+			department: { name: "Vendée", code: "85" },
+			intercommunality: undefined,
+			population: 100,
+			postalCodes: ["85000"],
+			region: { name: "Pays de la Loire", code: "52" },
+		};
+
+		const cities = await new ListCities(
+			new FakeCityDirectory([...SAMPLE_CITIES, homonym]),
+		).listCities();
+
+		expect(
+			cities.map((city) => {
+				return city.slug;
+			}),
+		).toStrictEqual(["annecy-74010", "nantes-44109", "nantes-85191", "vannes-56260"]);
+	});
+});
