@@ -9,7 +9,7 @@ jobs:
         runs-on: ubuntu-latest
         env:
             # Offline build: the public APIs are only queried by the GitHub Pages deployment.
-            CITY_DATA_SOURCE: fake
+            DATA_SOURCE: fake
         steps:
             - name: Checkout the code
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

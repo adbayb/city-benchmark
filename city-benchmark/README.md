@@ -2,7 +2,7 @@
 <div align="center">
     <img src="https://raw.githubusercontent.com/adbayb/city-benchmark/main/city-benchmark/public/favicon.svg" alt="Logo Ma future commune" width="96" height="96">
     <h1>Ma future commune</h1>
-    <strong>Un site statique pour comparer les communes françaises avant d'y faire construire sa maison</strong>
+    <strong>Un site statique pour comparer les communes françaises et choisir où vivre</strong>
 </div>
 <br>
 <br>
@@ -41,7 +41,7 @@ pnpm install
 1️⃣ Construire le site avec les données de démonstration (hors ligne, rapide) :
 
 ```bash
-CITY_DATA_SOURCE=fake pnpm build
+DATA_SOURCE=fake pnpm build
 ```
 
 2️⃣ Construire le site avec les données publiques (plusieurs dizaines de minutes, limité par le débit des API) :
@@ -58,7 +58,7 @@ pnpm start
 
 | Variable                | Valeurs                              | Défaut  | Rôle                                                                                                    |
 | ----------------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
-| `CITY_DATA_SOURCE`      | `real` \| `fake`                     | `real`  | Source des données : API publiques ou échantillon local.                                                |
+| `DATA_SOURCE`           | `real` \| `fake`                     | `real`  | Source des données : API publiques ou échantillon local.                                                |
 | `CITY_MIN_POPULATION`   | entier                               | `20000` | Population minimale d'une commune pour avoir une fiche.                                                 |
 | `CITY_INCLUDED_REGIONS` | codes INSEE séparés par des virgules | `11`    | Régions dont toutes les communes ont une fiche, quelle que soit leur population (`11` : Île-de-France). |
 

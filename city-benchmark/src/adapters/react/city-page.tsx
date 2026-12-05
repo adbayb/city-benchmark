@@ -274,6 +274,19 @@ const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfil
 				sourceHref={DATA_SOURCES.crime}
 				value={formatOptional(burglary?.count, formatInteger)}
 			/>
+			<Card
+				label="Avis des habitants"
+				icon="heart"
+			>
+				<Link
+					href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+				>
+					Consulter les avis sur Ville Idéale
+				</Link>
+				<Typography variant="caption">
+					Avis volontaires et subjectifs, pas nécessairement représentatifs.
+				</Typography>
+			</Card>
 			<KeyFigure
 				label="Population"
 				icon="heart"

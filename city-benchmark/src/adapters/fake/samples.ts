@@ -21,7 +21,7 @@ import type {
 
 /*
  * Demonstration data: orders of magnitude close to reality, not official figures. They feed the
- * offline build (`CITY_DATA_SOURCE=fake`) and the default state of the fake adapters.
+ * offline build (`DATA_SOURCE=fake`) and the default state of the fake adapters.
  */
 export const SAMPLE_CITIES: readonly City[] = [
 	{

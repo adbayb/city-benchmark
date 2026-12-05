@@ -35,9 +35,12 @@ export const HomePage = ({ baseUrl, cities, isDemoData }: HomePageProps) => {
 					alignItems="stretch"
 					gap={4}
 				>
-					<Typography variant="title">Où faire construire votre maison ?</Typography>
+					<Typography variant="title">Ma future commune</Typography>
+					<Typography variant="subTitle">
+						Comparez les communes pour trouver celle qui vous correspond.
+					</Typography>
 					<Typography variant="body">
-						{`Choisissez une commune pour découvrir sa fiscalité, son marché immobilier, le niveau de vie de ses habitants, ses écoles et les risques de son territoire. ${formatInteger(cities.length)} communes sont disponibles.`}
+						{`Pour louer, acheter ou faire construire, découvrez la fiscalité, le logement, la sécurité, les transports, les écoles et les risques de chaque commune. ${formatInteger(cities.length)} communes sont disponibles.`}
 					</Typography>
 				</Stack>
 				<Box

@@ -2,7 +2,7 @@
 	"name": "city-benchmark",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Ma future commune : un site statique pour comparer les communes françaises avant d'y faire construire sa maison",
+	"description": "Ma future commune : un site statique pour comparer les communes françaises et choisir où vivre",
 	"homepage": "https://adbayb.github.io/city-benchmark/",
 	"bugs": "https://github.com/adbayb/city-benchmark/issues",
 	"license": "MIT",

@@ -1,5 +1,4 @@
 packages:
-    - "examples/*"
     - "tools/*"
     - "city-benchmark"
 saveExact: true
