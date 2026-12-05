@@ -7,7 +7,7 @@ const ACTIVE = "1T2";
 const UNEMPLOYED = "2";
 
 /** Census (recensement de la population, INSEE): labour force aged 15 to 64. */
-export class InseeMelodiEmploymentStatistics implements EmploymentStatisticsPort {
+export class InseeMelodiEmploymentStatisticsAdapter implements EmploymentStatisticsPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

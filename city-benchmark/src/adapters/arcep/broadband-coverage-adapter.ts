@@ -10,7 +10,7 @@ const FILE_URL =
 const ALL_PREMISES = "all";
 
 /** Fibre (FTTH) eligibility of homes and business premises, from a single national file. */
-export class ArcepBroadbandCoverage implements BroadbandCoveragePort {
+export class ArcepBroadbandCoverageAdapter implements BroadbandCoveragePort {
 	private readonly getText: GetText;
 
 	public constructor(getText: GetText) {

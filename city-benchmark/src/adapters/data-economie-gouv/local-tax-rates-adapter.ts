@@ -19,7 +19,7 @@ const BATCH_SIZE = 50;
  * Voted rates from the Recensement des éléments d'imposition à la fiscalité directe locale (REI),
  * published by the DGFiP on data.economie.gouv.fr, for the latest fiscal year available.
  */
-export class DataEconomieGouvLocalTaxRates implements LocalTaxRatesPort {
+export class DataEconomieGouvLocalTaxRatesAdapter implements LocalTaxRatesPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

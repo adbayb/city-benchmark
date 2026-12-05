@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { HttpError } from "../http";
-import { GeoDvfLandSales } from "./land-sales-port";
+import { GeoDvfLandSalesAdapter } from "./land-sales-adapter";
 
 const CSV = [
 	"id_mutation,nature_mutation,valeur_fonciere,id_parcelle,surface_terrain,code_nature_culture,type_local",
@@ -20,9 +20,10 @@ describe("geoDvfLandSales with a stubbed API", () => {
 			.mockResolvedValueOnce(CSV)
 			.mockRejectedValueOnce(new HttpError("https://files.data.gouv.fr", 404));
 
-		const result = await new GeoDvfLandSales({ getText, years: [2025, 2024] }).findByCityCodes([
-			"44109",
-		]);
+		const result = await new GeoDvfLandSalesAdapter({
+			getText,
+			years: [2025, 2024],
+		}).findByCityCodes(["44109"]);
 
 		expect(getText).toHaveBeenCalledWith(
 			"https://files.data.gouv.fr/geo-dvf/latest/csv/2025/communes/44/44109.csv",

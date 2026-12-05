@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FakeCityDirectory } from "../../adapters/fake/city-directory";
+import { FakeCityDirectoryAdapter } from "../../adapters/fake/city-directory-adapter";
 import { SAMPLE_CITIES } from "../../adapters/fake/samples";
 import type { City } from "../domain/city";
 import { ListCities } from "./list-cities";
@@ -18,7 +18,7 @@ describe("listCities with a fake directory", () => {
 		};
 
 		const cities = await new ListCities(
-			new FakeCityDirectory([...SAMPLE_CITIES, homonym]),
+			new FakeCityDirectoryAdapter([...SAMPLE_CITIES, homonym]),
 		).listCities();
 
 		expect(

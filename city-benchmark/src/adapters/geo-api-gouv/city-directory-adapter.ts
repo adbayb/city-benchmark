@@ -16,7 +16,7 @@ type GeoApiGouvCityDirectoryOptions = {
 };
 
 /** Communes from the API Découpage administratif (geo.api.gouv.fr), fetched once per build. */
-export class GeoApiGouvCityDirectory implements CityDirectoryPort {
+export class GeoApiGouvCityDirectoryAdapter implements CityDirectoryPort {
 	private cities: Promise<readonly City[]> | undefined;
 
 	private readonly options: GeoApiGouvCityDirectoryOptions;

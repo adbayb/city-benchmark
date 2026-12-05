@@ -19,7 +19,7 @@ export type GeoportailUrbanismePlanningDocumentOptions = {
  * Géoportail de l'urbanisme (IGN, DGALN): planning documents in force, published either for the
  * commune or, for an intercommunal plan (PLUi), for its intercommunality.
  */
-export class GeoportailUrbanismePlanningDocument implements PlanningDocumentPort {
+export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocumentPort {
 	private readonly getGeoJson: GetJson;
 
 	private readonly getGpuJson: GetJson;

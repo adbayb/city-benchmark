@@ -18,7 +18,7 @@ export type GeoDvfLandSalesOptions = {
  * building-land sale transfers only land, either declared as such or entirely classified as
  * building land (`AB`) in the land registry.
  */
-export class GeoDvfLandSales implements LandSalesPort {
+export class GeoDvfLandSalesAdapter implements LandSalesPort {
 	private readonly getText: GetText;
 
 	private readonly years: readonly number[];

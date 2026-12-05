@@ -23,7 +23,7 @@ const FIELD_BY_TYPE: Record<string, keyof SchoolOffer> = {
 const BATCH_SIZE = 30;
 
 /** Annuaire de l'éducation (Ministère de l'Éducation nationale): open schools per commune. */
-export class DataEducationGouvSchoolOffer implements SchoolOfferPort {
+export class DataEducationGouvSchoolOfferAdapter implements SchoolOfferPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

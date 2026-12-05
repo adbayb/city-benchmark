@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { DataEconomieGouvLocalTaxRates } from "./local-tax-rates-port";
+import { DataEconomieGouvLocalTaxRatesAdapter } from "./local-tax-rates-adapter";
 
 describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
 	test("should query the rates of the latest fiscal year", async () => {
@@ -21,7 +21,10 @@ describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
 				],
 			});
 
-		const result = await new DataEconomieGouvLocalTaxRates(getJson).findByCityCodes(["44109"]);
+		const result = await new DataEconomieGouvLocalTaxRatesAdapter(getJson).findByCityCodes([
+			"44109",
+		]);
+
 		const where = new URL(String(getJson.mock.calls[1]?.[0])).searchParams.get("where");
 
 		expect(where).toBe('insee_com IN ("44109") AND exercice="2024"');

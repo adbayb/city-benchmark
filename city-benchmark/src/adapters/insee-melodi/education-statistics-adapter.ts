@@ -12,7 +12,7 @@ const LEVELS: Record<Exclude<keyof EducationStatistics, "year">, readonly string
 };
 
 /** Census (recensement de la population, INSEE): highest diploma of people aged 15 or more. */
-export class InseeMelodiEducationStatistics implements EducationStatisticsPort {
+export class InseeMelodiEducationStatisticsAdapter implements EducationStatisticsPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

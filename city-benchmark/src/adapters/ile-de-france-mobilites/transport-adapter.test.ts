@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { IleDeFranceMobilitesTransport } from "./transport-port";
+import { IleDeFranceMobilitesTransportAdapter } from "./transport-adapter";
 
 describe("ileDeFranceMobilitesTransport", () => {
 	test("should group rail stops and locate planned stations by commune", async () => {
@@ -39,7 +39,7 @@ describe("ileDeFranceMobilitesTransport", () => {
 
 		const getGeoJson = vi.fn().mockResolvedValue([{ code: "78490" }]);
 
-		const result = await new IleDeFranceMobilitesTransport({
+		const result = await new IleDeFranceMobilitesTransportAdapter({
 			getGeoJson,
 			getTransportJson,
 		}).findByCityCodes(["78490", "44109"]);
@@ -69,7 +69,7 @@ describe("ileDeFranceMobilitesTransport", () => {
 
 		const getGeoJson = vi.fn();
 
-		const result = await new IleDeFranceMobilitesTransport({
+		const result = await new IleDeFranceMobilitesTransportAdapter({
 			getGeoJson,
 			getTransportJson,
 		}).findByCityCodes(["78490"]);

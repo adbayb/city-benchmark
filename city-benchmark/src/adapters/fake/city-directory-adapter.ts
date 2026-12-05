@@ -1,7 +1,7 @@
 import type { City, CityDirectoryPort } from "../../hexagon";
 import { SAMPLE_CITIES } from "./samples";
 
-export class FakeCityDirectory implements CityDirectoryPort {
+export class FakeCityDirectoryAdapter implements CityDirectoryPort {
 	private readonly cities: readonly City[];
 
 	public constructor(cities: readonly City[] = SAMPLE_CITIES) {

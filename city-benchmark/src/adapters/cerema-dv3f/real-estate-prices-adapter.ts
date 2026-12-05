@@ -8,7 +8,7 @@ const PRICES_URL = "https://apidf-preprod.cerema.fr/indicateurs/dv3f/prix/annuel
  * Yearly sale price indicators from DV3F (Cerema, built on the DGFiP DVF open data). Alsace,
  * Moselle, and Mayotte are not covered, and medians are masked when sales are too few.
  */
-export class CeremaDv3fRealEstatePrices implements RealEstatePricesPort {
+export class CeremaDv3fRealEstatePricesAdapter implements RealEstatePricesPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

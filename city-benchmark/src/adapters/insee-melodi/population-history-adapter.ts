@@ -6,7 +6,7 @@ import { fetchMelodiObservations } from "./melodi";
 const MUNICIPAL_POPULATION = "PMUN";
 
 /** Historical census populations (INSEE) since 1968, in the current commune boundaries. */
-export class InseeMelodiPopulationHistory implements PopulationHistoryPort {
+export class InseeMelodiPopulationHistoryAdapter implements PopulationHistoryPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

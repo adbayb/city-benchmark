@@ -4,7 +4,7 @@ import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
 
 /** Filosofi (INSEE, DGFiP, Cnaf, Cnav, CCMSA): disposable income and poverty per commune. */
-export class InseeMelodiIncomeStatistics implements IncomeStatisticsPort {
+export class InseeMelodiIncomeStatisticsAdapter implements IncomeStatisticsPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

@@ -13,7 +13,7 @@ type Options = {
 };
 
 /** Current rail stops and planned stations in Île-de-France, by commune. */
-export class IleDeFranceMobilitesTransport implements TransportPort {
+export class IleDeFranceMobilitesTransportAdapter implements TransportPort {
 	private readonly options: Options;
 
 	public constructor(options: Options) {

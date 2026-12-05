@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { FakeCityDataLookup } from "../../adapters/fake/city-data-lookup";
-import { FakeCityDirectory } from "../../adapters/fake/city-directory";
+import { FakeCityDataLookupAdapter } from "../../adapters/fake/city-data-lookup";
+import { FakeCityDirectoryAdapter } from "../../adapters/fake/city-directory-adapter";
 import {
 	SAMPLE_BROADBAND_COVERAGE,
 	SAMPLE_CRIME_STATISTICS,
@@ -24,24 +24,24 @@ import type { GetCityProfilesDependencies } from "./get-city-profiles";
 
 const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> = {}) => {
 	return new GetCityProfiles({
-		broadbandCoverage: new FakeCityDataLookup(SAMPLE_BROADBAND_COVERAGE),
-		cityDirectory: new FakeCityDirectory(),
-		crimeStatistics: new FakeCityDataLookup(SAMPLE_CRIME_STATISTICS),
-		developmentTax: new FakeCityDataLookup(SAMPLE_DEVELOPMENT_TAX),
-		educationStatistics: new FakeCityDataLookup(SAMPLE_EDUCATION_STATISTICS),
-		employmentStatistics: new FakeCityDataLookup(SAMPLE_EMPLOYMENT_STATISTICS),
-		housingStock: new FakeCityDataLookup(SAMPLE_HOUSING_STOCK),
-		housingZoning: new FakeCityDataLookup(SAMPLE_HOUSING_ZONES),
-		incomeStatistics: new FakeCityDataLookup(SAMPLE_INCOME_STATISTICS),
-		landSales: new FakeCityDataLookup(SAMPLE_LAND_SALES),
-		localServices: new FakeCityDataLookup(SAMPLE_LOCAL_SERVICES),
-		localTaxRates: new FakeCityDataLookup(SAMPLE_LOCAL_TAX_RATES),
-		naturalRisks: new FakeCityDataLookup(SAMPLE_NATURAL_RISKS),
-		planningDocument: new FakeCityDataLookup(SAMPLE_PLANNING_DOCUMENTS),
-		populationHistory: new FakeCityDataLookup(SAMPLE_POPULATION_HISTORY),
-		realEstatePrices: new FakeCityDataLookup(SAMPLE_REAL_ESTATE_PRICES),
-		schoolOffer: new FakeCityDataLookup(SAMPLE_SCHOOL_OFFER),
-		transport: new FakeCityDataLookup({}),
+		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
+		cityDirectory: new FakeCityDirectoryAdapter(),
+		crimeStatistics: new FakeCityDataLookupAdapter(SAMPLE_CRIME_STATISTICS),
+		developmentTax: new FakeCityDataLookupAdapter(SAMPLE_DEVELOPMENT_TAX),
+		educationStatistics: new FakeCityDataLookupAdapter(SAMPLE_EDUCATION_STATISTICS),
+		employmentStatistics: new FakeCityDataLookupAdapter(SAMPLE_EMPLOYMENT_STATISTICS),
+		housingStock: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_STOCK),
+		housingZoning: new FakeCityDataLookupAdapter(SAMPLE_HOUSING_ZONES),
+		incomeStatistics: new FakeCityDataLookupAdapter(SAMPLE_INCOME_STATISTICS),
+		landSales: new FakeCityDataLookupAdapter(SAMPLE_LAND_SALES),
+		localServices: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_SERVICES),
+		localTaxRates: new FakeCityDataLookupAdapter(SAMPLE_LOCAL_TAX_RATES),
+		naturalRisks: new FakeCityDataLookupAdapter(SAMPLE_NATURAL_RISKS),
+		planningDocument: new FakeCityDataLookupAdapter(SAMPLE_PLANNING_DOCUMENTS),
+		populationHistory: new FakeCityDataLookupAdapter(SAMPLE_POPULATION_HISTORY),
+		realEstatePrices: new FakeCityDataLookupAdapter(SAMPLE_REAL_ESTATE_PRICES),
+		schoolOffer: new FakeCityDataLookupAdapter(SAMPLE_SCHOOL_OFFER),
+		transport: new FakeCityDataLookupAdapter({}),
 		...overrides,
 	});
 };
@@ -92,9 +92,9 @@ describe("getCityProfiles with fake adapters", () => {
 
 	test("should leave a section undefined when its source has no data for the commune", async () => {
 		const profile = await getProfile("vannes-56260", {
-			educationStatistics: new FakeCityDataLookup({}),
-			localTaxRates: new FakeCityDataLookup({}),
-			naturalRisks: new FakeCityDataLookup({}),
+			educationStatistics: new FakeCityDataLookupAdapter({}),
+			localTaxRates: new FakeCityDataLookupAdapter({}),
+			naturalRisks: new FakeCityDataLookupAdapter({}),
 		});
 
 		expect(profile?.education).toBeUndefined();

@@ -13,7 +13,7 @@ const API_URL = "https://georisques.gouv.fr/api/v1";
  * Géorisques (Ministère de la Transition écologique): hazards, seismicity, radon, clay shrinkage,
  * and CatNat orders.
  */
-export class GeorisquesNaturalRisks implements NaturalRisksPort {
+export class GeorisquesNaturalRisksAdapter implements NaturalRisksPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

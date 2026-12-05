@@ -23,7 +23,7 @@ const FACILITY_TYPES: Readonly<Record<FacilityKind, readonly string[]>> = {
 const ALL_FACILITIES = "_T";
 
 /** Base permanente des équipements (INSEE): facility counts per commune. */
-export class InseeMelodiLocalServices implements LocalServicesPort {
+export class InseeMelodiLocalServicesAdapter implements LocalServicesPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

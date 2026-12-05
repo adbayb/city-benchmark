@@ -1,7 +1,7 @@
 import type { CityDataLookup } from "../../hexagon";
 
 /** In-memory lookup over a record keyed by INSEE code: backs every per-commune dataset port. */
-export class FakeCityDataLookup<Data> implements CityDataLookup<Data> {
+export class FakeCityDataLookupAdapter<Data> implements CityDataLookup<Data> {
 	private readonly dataByCode: Readonly<Record<string, Data>>;
 
 	public constructor(dataByCode: Readonly<Record<string, Data>>) {

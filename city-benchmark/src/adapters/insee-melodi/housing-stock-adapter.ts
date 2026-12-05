@@ -13,7 +13,7 @@ const SOCIAL_RENTAL = "221";
 const HOUSE = "1";
 
 /** Census dwellings (INSEE): occupancy, tenure of main residences, and dwelling type. */
-export class InseeMelodiHousingStock implements HousingStockPort {
+export class InseeMelodiHousingStockAdapter implements HousingStockPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

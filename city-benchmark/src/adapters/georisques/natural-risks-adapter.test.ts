@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { GeorisquesNaturalRisks } from "./natural-risks-port";
+import { GeorisquesNaturalRisksAdapter } from "./natural-risks-adapter";
 
 const stubClayRisk = (clayRisk: Record<string, unknown>) => {
 	// Every endpoint gets the same body: only the risk report carries `risquesNaturels`.
@@ -26,7 +26,7 @@ describe("georisquesNaturalRisks with a stubbed API", () => {
 				data: [{ date_debut_evt: "02/03/2022", libelle_risque_jo: "Sécheresse" }],
 			});
 
-		const result = await new GeorisquesNaturalRisks(getJson).findByCityCodes(["78490"]);
+		const result = await new GeorisquesNaturalRisksAdapter(getJson).findByCityCodes(["78490"]);
 
 		expect(result.get("78490")?.naturalDisasterEvents).toStrictEqual([
 			{ date: "02/03/2022", hazard: "Sécheresse" },
@@ -40,14 +40,14 @@ describe("georisquesNaturalRisks with a stubbed API", () => {
 		["Risque Existant - faible", "low"],
 	])("should map the clay shrinkage status %s", async (status, exposure) => {
 		const getJson = stubClayRisk({ libelleStatutCommune: status, present: true });
-		const result = await new GeorisquesNaturalRisks(getJson).findByCityCodes(["44109"]);
+		const result = await new GeorisquesNaturalRisksAdapter(getJson).findByCityCodes(["44109"]);
 
 		expect(result.get("44109")?.clayShrinkSwellExposure).toBe(exposure);
 	});
 
 	test("should report no clay shrinkage exposure when the risk is absent", async () => {
 		const getJson = stubClayRisk({ present: false });
-		const result = await new GeorisquesNaturalRisks(getJson).findByCityCodes(["44109"]);
+		const result = await new GeorisquesNaturalRisksAdapter(getJson).findByCityCodes(["44109"]);
 
 		expect(result.get("44109")?.clayShrinkSwellExposure).toBe("none");
 	});

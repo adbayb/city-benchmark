@@ -33,7 +33,7 @@ type Options = {
 type Stop = { city: string; station: string };
 
 /** SNCF train lines with scheduled stops in French communes, from the published GTFS feed. */
-export class SncfTransport implements TransportPort {
+export class SncfTransportAdapter implements TransportPort {
 	private readonly options: Options;
 
 	public constructor(options: Options) {

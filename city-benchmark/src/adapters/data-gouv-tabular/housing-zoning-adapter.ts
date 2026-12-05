@@ -12,7 +12,7 @@ const isHousingZone = (value: string | undefined): value is HousingZone => {
 };
 
 /** Zoning ABC of housing market tension, from the data.gouv.fr tabular API. */
-export class DataGouvHousingZoning implements HousingZoningPort {
+export class DataGouvHousingZoningAdapter implements HousingZoningPort {
 	private readonly getJson: GetJson;
 
 	public constructor(getJson: GetJson) {

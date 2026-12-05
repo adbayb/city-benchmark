@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { GeoApiGouvCityDirectory } from "./city-directory-port";
+import { GeoApiGouvCityDirectoryAdapter } from "./city-directory-adapter";
 
 describe("geoApiGouvCityDirectory with a stubbed API", () => {
 	test("should map communes above the population threshold or in an included region and fetch them once", async () => {
@@ -39,7 +39,7 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 			return communes;
 		};
 
-		const directory = new GeoApiGouvCityDirectory({
+		const directory = new GeoApiGouvCityDirectoryAdapter({
 			getJson,
 			includedRegionCodes: ["11"],
 			minPopulation: 20_000,

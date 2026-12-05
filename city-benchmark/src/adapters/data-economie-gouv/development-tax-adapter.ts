@@ -11,7 +11,7 @@ type Deliberation = { cityCode: string; date: string; rate: number };
  * Deliberations of the taxe d'aménagement (DGFiP): a row without parcel sets the communal rate,
  * rows with parcels set the rates of specific sectors.
  */
-export class DataEconomieGouvDevelopmentTax implements DevelopmentTaxPort {
+export class DataEconomieGouvDevelopmentTaxAdapter implements DevelopmentTaxPort {
 	private readonly getJson: GetJson;
 
 	private readonly today: string;

@@ -47,7 +47,7 @@ DATA_SOURCE=fake pnpm build
 2️⃣ Construire le site avec les données publiques (plusieurs dizaines de minutes, limité par le débit des API) :
 
 ```bash
-CITY_MIN_POPULATION=20000 pnpm build
+MIN_POPULATION=20000 pnpm build
 ```
 
 3️⃣ Prévisualiser le site généré dans `city-benchmark/dist` :
@@ -56,11 +56,11 @@ CITY_MIN_POPULATION=20000 pnpm build
 pnpm start
 ```
 
-| Variable                | Valeurs                              | Défaut  | Rôle                                                                                                    |
-| ----------------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
-| `DATA_SOURCE`           | `real` \| `fake`                     | `real`  | Source des données : API publiques ou échantillon local.                                                |
-| `CITY_MIN_POPULATION`   | entier                               | `20000` | Population minimale d'une commune pour avoir une fiche.                                                 |
-| `CITY_INCLUDED_REGIONS` | codes INSEE séparés par des virgules | `11`    | Régions dont toutes les communes ont une fiche, quelle que soit leur population (`11` : Île-de-France). |
+| Variable           | Valeurs                              | Défaut  | Rôle                                                                                                    |
+| ------------------ | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
+| `DATA_SOURCE`      | `real` \| `fake`                     | `real`  | Source des données : API publiques ou échantillon local.                                                |
+| `MIN_POPULATION`   | entier                               | `20000` | Population minimale d'une commune pour avoir une fiche.                                                 |
+| `INCLUDED_REGIONS` | codes INSEE séparés par des virgules | `11`    | Régions dont toutes les communes ont une fiche, quelle que soit leur population (`11` : Île-de-France). |
 
 ### Publication sur GitHub Pages
 

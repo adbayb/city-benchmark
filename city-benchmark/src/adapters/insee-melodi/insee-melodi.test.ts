@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
-import { InseeMelodiEducationStatistics } from "./education-statistics-port";
-import { InseeMelodiHousingStock } from "./housing-stock-port";
-import { InseeMelodiIncomeStatistics } from "./income-statistics-port";
+import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
+import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
+import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
 
 const observation = (geo: string, year: string, dimensions: object, value: null | number) => {
 	return {
@@ -34,7 +34,7 @@ describe("inseeMelodiIncomeStatistics with a stubbed API", () => {
 				paging: { isLast: true },
 			});
 
-		const result = await new InseeMelodiIncomeStatistics(getJson).findByCityCodes([
+		const result = await new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes([
 			"44109",
 			"74010",
 		]);
@@ -52,7 +52,10 @@ describe("inseeMelodiIncomeStatistics with a stubbed API", () => {
 		vi.spyOn(console, "warn").mockReturnValue(undefined);
 
 		const getJson = vi.fn().mockRejectedValue(new Error("HTTP 503"));
-		const result = await new InseeMelodiIncomeStatistics(getJson).findByCityCodes(["44109"]);
+
+		const result = await new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes([
+			"44109",
+		]);
 
 		expect(result.size).toBe(0);
 	});
@@ -73,7 +76,9 @@ describe("inseeMelodiEducationStatistics with a stubbed API", () => {
 			],
 		});
 
-		const result = await new InseeMelodiEducationStatistics(getJson).findByCityCodes(["44109"]);
+		const result = await new InseeMelodiEducationStatisticsAdapter(getJson).findByCityCodes([
+			"44109",
+		]);
 
 		expect(result.get("44109")).toStrictEqual({
 			baccalaureate: 20,
@@ -105,7 +110,7 @@ describe("inseeMelodiHousingStock with a stubbed API", () => {
 				observations: [observation("78490", "2023", { TDW: "1" }, 40)],
 			});
 
-		const result = await new InseeMelodiHousingStock(getJson).findByCityCodes(["78490"]);
+		const result = await new InseeMelodiHousingStockAdapter(getJson).findByCityCodes(["78490"]);
 
 		expect(result.get("78490")?.socialRented).toBe(20);
 

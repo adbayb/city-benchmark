@@ -1,8 +1,8 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, test, vi } from "vitest";
-import { SncfTransport } from "./transport-port";
+import { SncfTransportAdapter } from "./transport-adapter";
 
-describe(SncfTransport, () => {
+describe(SncfTransportAdapter, () => {
 	test("should match future train services to communes and exclude buses and expired services", async () => {
 		const archive = zipSync({
 			"calendar_dates.txt": strToU8(
@@ -22,7 +22,7 @@ describe(SncfTransport, () => {
 			),
 		});
 
-		const adapter = new SncfTransport({
+		const adapter = new SncfTransportAdapter({
 			getBytes: vi.fn().mockResolvedValue(archive),
 			getJson: vi.fn().mockResolvedValue([
 				{ codeinsee: "44109", codes_uic: "87481002;87481051" },
@@ -50,7 +50,7 @@ describe(SncfTransport, () => {
 		try {
 			const archive = zipSync({ "stops.txt": strToU8("stop_id\n") });
 
-			const adapter = new SncfTransport({
+			const adapter = new SncfTransportAdapter({
 				getBytes: vi.fn().mockResolvedValue(archive),
 				getJson: vi.fn().mockResolvedValue([]),
 				today: "2026-12-05",
