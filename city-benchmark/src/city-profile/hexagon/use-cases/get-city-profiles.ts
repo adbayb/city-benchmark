@@ -4,7 +4,11 @@ import { getEducationShares } from "../domain/education-statistics";
 import type { EmploymentStatistics } from "../domain/employment-statistics";
 import { getUnemploymentRate } from "../domain/employment-statistics";
 import type { LocalTaxRates } from "../domain/local-tax-rates";
-import { estimatePropertyTaxBill, REFERENCE_RENTAL_VALUE } from "../domain/local-tax-rates";
+import {
+	estimatePropertyTaxBill,
+	getDevelopedLandBreakdown,
+	REFERENCE_RENTAL_VALUE,
+} from "../domain/local-tax-rates";
 import type { CityDirectoryPort } from "../ports/driven/city-directory-port";
 import type { EducationStatisticsPort } from "../ports/driven/education-statistics-port";
 import type { EmploymentStatisticsPort } from "../ports/driven/employment-statistics-port";
@@ -95,6 +99,7 @@ const toLocalTaxesOutput = (rates: LocalTaxRates | undefined): LocalTaxesOutput 
 	}
 
 	return {
+		developedLandBreakdown: getDevelopedLandBreakdown(rates),
 		developedLandRate: rates.developedLand,
 		estimate: {
 			rentalValue: REFERENCE_RENTAL_VALUE,

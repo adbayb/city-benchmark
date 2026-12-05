@@ -77,7 +77,7 @@ const fetchRates = async (getJson: GetJson, cityCodes: readonly string[], year: 
 		await getJson(
 			`${RECORDS_URL}?${new URLSearchParams({
 				limit: "100",
-				select: "insee_com,exercice,taux_global_tfb,taux_global_tfnb,taux_global_th,taux_plein_teom",
+				select: "insee_com,exercice,e12vote,e32vote,taux_global_tfb,taux_global_tfnb,taux_global_th,taux_plein_teom",
 				where,
 			}).toString()}`,
 		),
@@ -96,6 +96,9 @@ const fetchRates = async (getJson: GetJson, cityCodes: readonly string[], year: 
 				cityCode,
 				{
 					developedLand: toNumber(record.taux_global_tfb),
+					// REI codes: `e12vote` is the commune's voted TFPB rate, `e32vote` the EPCI's.
+					developedLandCity: toNumber(record.e12vote),
+					developedLandIntercommunality: toNumber(record.e32vote),
 					secondaryHousing: toNumber(record.taux_global_th),
 					undevelopedLand: toNumber(record.taux_global_tfnb),
 					wasteCollection: toPositiveNumber(record.taux_plein_teom),

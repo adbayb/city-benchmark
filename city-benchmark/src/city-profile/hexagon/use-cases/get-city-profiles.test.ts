@@ -89,6 +89,16 @@ describe("getCityProfiles with fake adapters", () => {
 		});
 	});
 
+	test("should split the property tax rate by local authority", async () => {
+		const profile = await getProfile("vannes-56260");
+
+		expect(profile?.localTaxes?.developedLandBreakdown).toStrictEqual({
+			city: 38.9,
+			intercommunality: 1.9,
+			others: 0.8,
+		});
+	});
+
 	test("should not estimate an amount whose rate is unknown", async () => {
 		const profile = await getProfile("vannes-56260");
 

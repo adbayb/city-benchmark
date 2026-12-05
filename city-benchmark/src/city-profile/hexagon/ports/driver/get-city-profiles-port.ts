@@ -48,6 +48,8 @@ export type IncomeOutput = {
 
 /** Rates are in percent. */
 export type LocalTaxesOutput = {
+	/** Global TFPB rate split by local authority; `others` covers syndicates and special taxes. */
+	developedLandBreakdown: undefined | { city: number; intercommunality: number; others: number };
 	developedLandRate: number | undefined;
 	/** Yearly amounts, in euros, for a reference cadastral rental value. */
 	estimate: {

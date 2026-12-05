@@ -248,9 +248,17 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 
 const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 	const { estimate } = localTaxes;
+	const breakdown = localTaxes.developedLandBreakdown;
 
 	const rows = [
 		{ label: "Taxe foncière sur les propriétés bâties", rate: localTaxes.developedLandRate },
+		...(breakdown === undefined
+			? []
+			: [
+					{ label: "dont part de la commune", rate: breakdown.city },
+					{ label: "dont part de l'intercommunalité", rate: breakdown.intercommunality },
+					{ label: "dont syndicats et taxes spéciales", rate: breakdown.others },
+				]),
 		{
 			label: "Taxe foncière sur les propriétés non bâties (terrain)",
 			rate: localTaxes.undevelopedLandRate,
@@ -275,10 +283,16 @@ const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
 			<Table
 				columns={[
 					{ key: "label", label: `Taxe (${localTaxes.year})` },
-					{ key: "rate", label: "Taux global" },
+					{ key: "rate", label: "Taux" },
 				]}
 				rows={rows}
 			/>
+			<Typography variant="caption">
+				Le taux de taxe foncière affiché est le taux global, qui additionne les parts de la
+				commune, de l’intercommunalité, des syndicats et des taxes spéciales : c’est lui qui
+				s’applique sur l’avis d’imposition. Certains sites n’affichent que la part
+				communale.
+			</Typography>
 			{estimate.propertyTax !== undefined && (
 				<Callout title="Estimation pour une maison">
 					{`Pour une valeur locative cadastrale de ${formatEuros(estimate.rentalValue)} par an (ordre de grandeur d'une maison récente d'environ 100 m²), la taxe foncière s'élèverait à environ ${formatEuros(estimate.propertyTax)} par an${estimate.wasteCollectionTax === undefined ? "" : `, plus ${formatEuros(estimate.wasteCollectionTax)} de taxe d'ordures ménagères`}. Une construction neuve peut être exonérée de taxe foncière pendant deux ans, totalement ou partiellement selon la délibération de la commune.`}

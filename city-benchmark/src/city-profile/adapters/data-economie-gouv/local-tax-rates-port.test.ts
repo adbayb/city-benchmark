@@ -9,6 +9,8 @@ describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
 			.mockResolvedValueOnce({
 				results: [
 					{
+						e12vote: 44.5,
+						e32vote: 0,
 						insee_com: "44109",
 						taux_global_tfb: 46.9,
 						taux_global_tfnb: "60,2",
@@ -26,6 +28,8 @@ describe("dataEconomieGouvLocalTaxRates with a stubbed API", () => {
 
 		expect(result.get("44109")).toStrictEqual({
 			developedLand: 46.9,
+			developedLandCity: 44.5,
+			developedLandIntercommunality: 0,
 			secondaryHousing: undefined,
 			undevelopedLand: 60.2,
 			wasteCollection: undefined,

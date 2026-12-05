@@ -10,7 +10,7 @@
 
 Saisissez le nom d'une commune pour afficher sa fiche :
 
-- **Fiscalité locale** : taux de taxe foncière (bâti et non bâti), taxe d'enlèvement des ordures ménagères, taxe d'habitation sur les résidences secondaires, et estimation de la taxe foncière d'une maison.
+- **Fiscalité locale** : taux global de taxe foncière (bâti, avec la part de la commune, de l’intercommunalité et des autres collectivités, et non bâti), taxe d'enlèvement des ordures ménagères, taxe d'habitation sur les résidences secondaires, et estimation de la taxe foncière d'une maison.
 - **Marché immobilier** : prix médians au m² des maisons et appartements, nombre de ventes.
 - **Revenus et emploi** : niveau de vie médian, taux de pauvreté, taux de chômage.
 - **Niveau d'éducation** : répartition de la population par diplôme le plus élevé.

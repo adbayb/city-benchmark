@@ -49,6 +49,8 @@ export const SAMPLE_CITIES: readonly City[] = [
 export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 	"44109": {
 		developedLand: 46.9,
+		developedLandCity: 44.5,
+		developedLandIntercommunality: 0,
 		secondaryHousing: 39.5,
 		undevelopedLand: 60.2,
 		wasteCollection: 8.7,
@@ -56,6 +58,8 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 	},
 	"56260": {
 		developedLand: 41.6,
+		developedLandCity: 38.9,
+		developedLandIntercommunality: 1.9,
 		secondaryHousing: 33.8,
 		undevelopedLand: 52.1,
 		wasteCollection: undefined,
@@ -63,6 +67,8 @@ export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
 	},
 	"74010": {
 		developedLand: 26.3,
+		developedLandCity: 24.1,
+		developedLandIntercommunality: 1.2,
 		secondaryHousing: 25.1,
 		undevelopedLand: 38.4,
 		wasteCollection: 6.1,
