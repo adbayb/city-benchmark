@@ -25,6 +25,23 @@ export const getCitySlug = (city: Pick<City, "code" | "name">) => {
 	return `${toKebabCase(city.name)}-${city.code.toLowerCase()}`;
 };
 
+/**
+ * Identity of a commune, enough to list it and link to its page.
+ *
+ * @param city - The commune.
+ * @returns Its name, codes, department, population, and slug.
+ */
+export const summarizeCity = (city: City) => {
+	return {
+		name: city.name,
+		code: city.code,
+		department: city.department,
+		population: city.population,
+		postalCodes: city.postalCodes,
+		slug: getCitySlug(city),
+	};
+};
+
 export const getPopulationDensity = (city: Pick<City, "areaKm2" | "population">) => {
 	if (city.areaKm2 === undefined || city.areaKm2 <= 0) {
 		return undefined;

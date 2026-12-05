@@ -1,7 +1,7 @@
 import type { BroadbandCoverage } from "../domain/broadband-coverage";
 import { getFibreCoverageShare } from "../domain/broadband-coverage";
 import type { City } from "../domain/city";
-import { compareCitiesByName, getPopulationDensity } from "../domain/city";
+import { compareCitiesByName, getPopulationDensity, summarizeCity } from "../domain/city";
 import type { DevelopmentTax } from "../domain/development-tax";
 import { estimateDevelopmentTax, REFERENCE_FLOOR_AREA } from "../domain/development-tax";
 import type { EducationStatistics } from "../domain/education-statistics";
@@ -46,7 +46,6 @@ import type {
 	HousingOutput,
 	LocalTaxesOutput,
 } from "../ports/driver/get-city-profiles-port";
-import { toCitySummaryOutput } from "./city-summary";
 
 export type GetCityProfilesDependencies = {
 	broadbandCoverage: BroadbandCoveragePort;
@@ -127,7 +126,7 @@ export class GetCityProfiles implements GetCityProfilesPort {
 			const landSales = landSalesByCode.get(city.code);
 			const populationHistory = populationHistoryByCode.get(city.code);
 
-			return Object.assign(toCitySummaryOutput(city), {
+			return Object.assign(summarizeCity(city), {
 				areaKm2: city.areaKm2,
 				broadband: toBroadbandOutput(broadbandByCode.get(city.code)),
 				crime: crimeByCode.get(city.code),
