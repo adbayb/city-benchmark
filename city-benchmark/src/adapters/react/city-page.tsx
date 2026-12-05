@@ -21,7 +21,7 @@ import type {
 	RealEstateOutput,
 } from "../../hexagon";
 import { Building, PopulationAndHousing, Safety, Services } from "./building-sections";
-import { DataSection, KeyFigure, SourceLinks, UNAVAILABLE_LABEL } from "./data-display";
+import { DataSection, FigureCard, KeyFigure, SourceLinks, UNAVAILABLE_LABEL } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import {
 	formatArea,
@@ -43,6 +43,8 @@ type CityPageProps = {
 };
 
 export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
+	const available = getSectionAvailability(profile);
+
 	return (
 		<PageLayout
 			baseUrl={baseUrl}
@@ -89,18 +91,34 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					</Box>
 				</Stack>
 
-				<KeyFigures profile={profile} />
-				<SourceLinks
-					sources={[
-						{ label: "Communes et population", href: DATA_SOURCES.cities },
-						{ label: "Fiscalité", href: DATA_SOURCES.taxes },
-						{ label: "Sécurité", href: DATA_SOURCES.crime },
-						{ label: "Immobilier", href: DATA_SOURCES.property },
-						{ label: "Terrains", href: DATA_SOURCES.land },
-						{ label: "Revenus et emploi", href: DATA_SOURCES.insee },
-					]}
-				/>
-				<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul du score</Link>
+				<Stack
+					alignItems="stretch"
+					gap={4}
+				>
+					<KeyFigures profile={profile} />
+					<SourceLinks
+						sources={[
+							{ label: "Communes et population", href: DATA_SOURCES.cities },
+							{ label: "Fiscalité", href: DATA_SOURCES.taxes },
+							{ label: "Sécurité", href: DATA_SOURCES.crime },
+							{ label: "Immobilier", href: DATA_SOURCES.property },
+							{ label: "Terrains", href: DATA_SOURCES.land },
+							{ label: "Revenus et emploi", href: DATA_SOURCES.insee },
+						]}
+					/>
+					<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul du score</Link>
+					<Box>
+						<Link
+							href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
+							isExternal
+						>
+							Consulter les avis sur Ville Idéale
+						</Link>
+						<Typography variant="caption">
+							Avis volontaires et subjectifs, pas nécessairement représentatifs.
+						</Typography>
+					</Box>
+				</Stack>
 
 				<DataSection
 					id="fiscalite"
@@ -117,7 +135,9 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					description="Prix médians au mètre carré des logements existants : un prix élevé indique un marché plus coûteux, sans préjuger du prix d'un bien particulier."
 					sources={[{ label: "Cerema : DV3F", href: DATA_SOURCES.property }]}
 				>
-					{profile.realEstate && <RealEstate realEstate={profile.realEstate} />}
+					{profile.realEstate !== undefined && available.realEstate && (
+						<RealEstate realEstate={profile.realEstate} />
+					)}
 				</DataSection>
 
 				<DataSection
@@ -131,12 +151,14 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 						{ label: "Zonage ABC", href: DATA_SOURCES.zoning },
 					]}
 				>
-					<Building
-						developmentTax={profile.developmentTax}
-						housingZone={profile.housingZone}
-						landPrices={profile.landPrices}
-						planningDocument={profile.planningDocument}
-					/>
+					{available.building && (
+						<Building
+							developmentTax={profile.developmentTax}
+							housingZone={profile.housingZone}
+							landPrices={profile.landPrices}
+							planningDocument={profile.planningDocument}
+						/>
+					)}
 				</DataSection>
 
 				<DataSection
@@ -147,7 +169,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 						{ label: "INSEE : population et logement", href: DATA_SOURCES.insee },
 					]}
 				>
-					{(profile.populationTrend ?? profile.housing) && (
+					{available.populationAndHousing && (
 						<PopulationAndHousing
 							housing={profile.housing}
 							populationTrend={profile.populationTrend}
@@ -161,7 +183,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					description="Niveau de vie et pauvreté des ménages fiscaux (Filosofi), chômage au sens du recensement."
 					sources={[{ label: "INSEE : revenus et emploi", href: DATA_SOURCES.insee }]}
 				>
-					{(profile.income ?? profile.employment) && (
+					{available.incomeAndEmployment && (
 						<Grid minColumnWidth="14rem">
 							<KeyFigure
 								label="Niveau de vie médian"
@@ -210,7 +232,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					sources={[{ label: "Annuaire de l'éducation", href: DATA_SOURCES.schools }]}
 				>
 					{profile.schools && (
-						<Grid minColumnWidth="12rem">
+						<Grid minColumnWidth="14rem">
 							<KeyFigure
 								label="Écoles"
 								icon="book"
@@ -242,7 +264,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 						{ label: "Arcep : fibre", href: DATA_SOURCES.broadband },
 					]}
 				>
-					{(profile.localServices ?? profile.broadband) && (
+					{available.services && (
 						<Services
 							broadband={profile.broadband}
 							localServices={profile.localServices}
@@ -276,6 +298,39 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 	);
 };
 
+const getSectionAvailability = (profile: CityProfileOutput) => {
+	return {
+		building: hasData(
+			profile.landPrices,
+			profile.developmentTax?.baseRate,
+			profile.developmentTax?.estimate,
+			profile.housingZone,
+			profile.planningDocument,
+		),
+		incomeAndEmployment: hasData(
+			profile.income?.medianLivingStandard,
+			profile.income?.povertyRate,
+			profile.employment,
+		),
+		populationAndHousing: hasData(
+			profile.populationTrend,
+			profile.housing?.houseShare,
+			profile.housing?.ownerOccupiedShare,
+			profile.housing?.vacancyShare,
+			profile.housing?.secondaryResidenceShare,
+			profile.housing?.socialRentalShare,
+		),
+		realEstate: hasData(profile.realEstate?.houses, profile.realEstate?.apartments),
+		services: hasData(profile.localServices, profile.broadband?.fibreCoverageShare),
+	};
+};
+
+const hasData = (...values: unknown[]) => {
+	return values.some((value) => {
+		return value !== undefined;
+	});
+};
+
 const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 	const housePrice = profile.realEstate?.houses?.medianPricePerSquareMeter;
 
@@ -301,19 +356,6 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 
 				value={formatOptional(burglary?.count, formatInteger)}
 			/>
-			<Card
-				label="Avis des habitants"
-				icon="heart"
-			>
-				<Link
-					href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
-				>
-					Consulter les avis sur Ville Idéale
-				</Link>
-				<Typography variant="caption">
-					Avis volontaires et subjectifs, pas nécessairement représentatifs.
-				</Typography>
-			</Card>
 			<KeyFigure
 				label="Population"
 				icon="heart"
@@ -494,7 +536,7 @@ const RealEstate = ({ realEstate }: { realEstate: RealEstateOutput }) => {
 	];
 
 	return (
-		<Grid minColumnWidth="16rem">
+		<Grid minColumnWidth="14rem">
 			{markets.map(({ label, market }) => {
 				return (
 					<KeyFigure
@@ -597,31 +639,25 @@ const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) =>
 			gap={4}
 		>
 			<Grid minColumnWidth="14rem">
-				<Card label="Sismicité">
-					{seismic === undefined ? (
-						<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
-					) : (
+				{seismic !== undefined && (
+					<FigureCard label="Sismicité">
 						<Badge variant={seismic.variant}>
 							{`Zone ${naturalRisks.seismicZone} : ${seismic.label}`}
 						</Badge>
-					)}
-				</Card>
-				<Card label="Potentiel radon">
-					{radon === undefined ? (
-						<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
-					) : (
+					</FigureCard>
+				)}
+				{radon !== undefined && (
+					<FigureCard label="Potentiel radon">
 						<Badge variant={radon.variant}>
 							{`Catégorie ${naturalRisks.radonPotential} : ${radon.label}`}
 						</Badge>
-					)}
-				</Card>
-				<Card label="Retrait-gonflement des argiles">
-					{clay === undefined ? (
-						<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
-					) : (
+					</FigureCard>
+				)}
+				{clay !== undefined && (
+					<FigureCard label="Retrait-gonflement des argiles">
 						<Badge variant={clay.variant}>{`Aléa ${clay.label}`}</Badge>
-					)}
-				</Card>
+					</FigureCard>
+				)}
 				<KeyFigure
 					label="Catastrophes naturelles"
 					hint={`Reconnaissances CatNat recensées depuis la création du régime en 1982${naturalRisks.naturalDisasterEvents?.at(-1) === undefined ? "" : ` ; premier événement recensé ici : ${naturalRisks.naturalDisasterEvents.at(-1)?.date}`}. Un nombre élevé traduit davantage de reconnaissances passées ; plusieurs peuvent concerner un même événement. Ce n'est pas un risque par parcelle.`}

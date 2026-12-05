@@ -1,13 +1,14 @@
-import { Box, Card, Grid, Link, Select, Stack, Typography } from "@adbayb/design-system";
+import { Card, Grid, Link, Stack, Typography } from "@adbayb/design-system";
+import type { ReactNode } from "react";
 import type { CitySummaryOutput } from "../../hexagon";
-import { formatInteger, getCityHref, toHref } from "./format";
+import { formatInteger, toHref } from "./format";
 import { PageLayout } from "./page-layout";
-import { SubmitButton } from "./submit-button";
 
 export const SEARCH_FORM_ID = "recherche-commune";
 export const SEARCH_INPUT_NAME = "commune";
 
 type HomePageProps = {
+	children: ReactNode;
 	baseUrl: string;
 	cities: readonly CitySummaryOutput[];
 	isDemoData: boolean;
@@ -21,7 +22,7 @@ const TOPICS = [
 	{ label: "Risques", text: "Sismicité, radon, inondations et catastrophes naturelles." },
 ] as const;
 
-export const HomePage = ({ baseUrl, cities, isDemoData }: HomePageProps) => {
+export const HomePage = ({ children, baseUrl, cities, isDemoData }: HomePageProps) => {
 	return (
 		<PageLayout
 			baseUrl={baseUrl}
@@ -43,35 +44,7 @@ export const HomePage = ({ baseUrl, cities, isDemoData }: HomePageProps) => {
 						{`Pour louer, acheter ou faire construire, découvrez la fiscalité, le logement, la sécurité, les transports, les écoles et les risques de chaque commune. ${formatInteger(cities.length)} communes sont disponibles.`}
 					</Typography>
 				</Stack>
-				<Box
-					as="form"
-					id={SEARCH_FORM_ID}
-					action={toHref(baseUrl, "villes/")}
-					alignItems="flex-end"
-					display="flex"
-					flexWrap="wrap"
-					gap={3}
-					method="get"
-				>
-					<Box
-						flexBasis="20rem"
-						flexGrow={1}
-					>
-						<label htmlFor="commune-select">Commune</label>
-						<Select
-							id="commune-select"
-							name={SEARCH_INPUT_NAME}
-							options={cities.map((city) => {
-								return {
-									label: getCityOptionLabel(city),
-									value: getCityHref(baseUrl, city.slug),
-								};
-							})}
-							placeholder="Choisir une commune"
-						/>
-					</Box>
-					<SubmitButton>Voir la commune</SubmitButton>
-				</Box>
+				{children}
 				<Stack
 					alignItems="stretch"
 					gap={4}
@@ -90,7 +63,6 @@ export const HomePage = ({ baseUrl, cities, isDemoData }: HomePageProps) => {
 						})}
 					</Grid>
 					<Link
-						hasTrailingIcon
 						href={toHref(baseUrl, "villes/")}
 						icon="arrowRight"
 					>

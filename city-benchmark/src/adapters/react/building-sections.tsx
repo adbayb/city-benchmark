@@ -48,54 +48,58 @@ export const Building = ({
 			alignItems="stretch"
 			gap={4}
 		>
-			<Grid minColumnWidth="14rem">
-				<KeyFigure
-					label="Terrain à bâtir : prix médian"
-					hint={
-						landPrices === undefined
-							? "Données indisponibles ou moins de 3 ventes de terrains récentes."
-							: `${formatInteger(landPrices.salesCount)} ventes de ${landPrices.fromYear} à ${landPrices.toYear}`
-					}
-					icon="grid"
+			{(landPrices !== undefined ||
+				developmentTax?.baseRate !== undefined ||
+				housingZone !== undefined) && (
+				<Grid minColumnWidth="14rem">
+					<KeyFigure
+						label="Terrain à bâtir : prix médian"
+						hint={
+							landPrices === undefined
+								? "Données indisponibles ou moins de 3 ventes de terrains récentes."
+								: `${formatInteger(landPrices.salesCount)} ventes de ${landPrices.fromYear} à ${landPrices.toYear}`
+						}
+						icon="grid"
 
-					value={formatOptional(landPrices?.medianPricePerSquareMeter, (value) => {
-						return `${formatEuros(value)} / m²`;
-					})}
-				/>
-				<KeyFigure
-					label="Surface médiane des terrains"
-					hint="Parcelles de 150 à 3 000 m² : une surface élevée indique des terrains vendus généralement plus grands."
-					icon="box"
+						value={formatOptional(landPrices?.medianPricePerSquareMeter, (value) => {
+							return `${formatEuros(value)} / m²`;
+						})}
+					/>
+					<KeyFigure
+						label="Surface médiane des terrains"
+						hint="Parcelles de 150 à 3 000 m² : une surface élevée indique des terrains vendus généralement plus grands."
+						icon="box"
 
-					value={formatOptional(landPrices?.medianPlotArea, (value) => {
-						return `${formatInteger(value)} m²`;
-					})}
-				/>
-				<KeyFigure
-					label="Taxe d'aménagement (commune)"
-					hint={
-						developmentTax?.maxSectorRate === undefined
-							? `${yearHint(developmentTax?.year) ?? ""} Un taux plus élevé augmente la part communale de la taxe.`
-							: `Jusqu'à ${formatPercent(developmentTax.maxSectorRate)} dans certains secteurs ; un taux plus élevé augmente la taxe.`
-					}
-					icon="pencil"
+						value={formatOptional(landPrices?.medianPlotArea, (value) => {
+							return `${formatInteger(value)} m²`;
+						})}
+					/>
+					<KeyFigure
+						label="Taxe d'aménagement (commune)"
+						hint={
+							developmentTax?.maxSectorRate === undefined
+								? `${yearHint(developmentTax?.year) ?? ""} Un taux plus élevé augmente la part communale de la taxe.`
+								: `Jusqu'à ${formatPercent(developmentTax.maxSectorRate)} dans certains secteurs ; un taux plus élevé augmente la taxe.`
+						}
+						icon="pencil"
 
-					value={formatOptional(developmentTax?.baseRate, formatPercent)}
-				/>
-				<KeyFigure
-					label="Zone ABC"
-					hint="Tension du marché du logement, de A bis (très tendu) à C"
-					icon="star"
+						value={formatOptional(developmentTax?.baseRate, formatPercent)}
+					/>
+					<KeyFigure
+						label="Zone ABC"
+						hint="Tension du marché du logement, de A bis (très tendu) à C"
+						icon="star"
 
-					value={
-						housingZone === undefined ? undefined : `Zone ${toZoneLabel(housingZone)}`
-					}
-				/>
-			</Grid>
-			<Card label="Document d'urbanisme">
-				{planningDocument === undefined ? (
-					<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
-				) : (
+						value={
+							housingZone === undefined
+								? undefined
+								: `Zone ${toZoneLabel(housingZone)}`
+						}
+					/>
+				</Grid>
+			)}
+			{planningDocument !== undefined && (
+				<Card label="Document d'urbanisme">
 					<Stack gap={2}>
 						<Typography variant="body">
 							{PLANNING_DOCUMENT_LABELS[planningDocument.kind]}
@@ -106,8 +110,8 @@ export const Building = ({
 								: `En vigueur, approuvé le ${formatDate(planningDocument.approvalDate)}.`}
 						</Typography>
 					</Stack>
-				)}
-			</Card>
+				</Card>
+			)}
 			{developmentTax?.estimate !== undefined && (
 				<Callout title="Estimation de la taxe d'aménagement">
 					{`Pour une maison de ${formatInteger(developmentTax.estimate.floorArea)} m² de surface taxable en résidence principale, la part communale de la taxe d'aménagement s'élèverait à environ ${formatEuros(developmentTax.estimate.amount)}, payable une fois après l'achèvement des travaux. S'y ajoutent la part départementale, la redevance d'archéologie préventive et, en Île-de-France, la part régionale.`}
@@ -161,7 +165,9 @@ export const Services = ({ broadband, localServices }: ServicesProps) => {
 				value={formatOptional(broadband?.fibreCoverageShare, formatPercent)}
 			/>
 			{localServices === undefined ? (
-				<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
+				<Typography variant="caption">
+					Équipements : {UNAVAILABLE_LABEL.toLowerCase()}
+				</Typography>
 			) : (
 				<Table
 					columns={[

@@ -1,4 +1,4 @@
-import { Box, Card, Link, Typography } from "@adbayb/design-system";
+import { Box, Icon, Link, Typography } from "@adbayb/design-system";
 import type { IconName } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 
@@ -8,28 +8,93 @@ type KeyFigureProps = {
 	label: string;
 	hint?: string | undefined;
 	icon: IconName;
-	/** `undefined` renders the unavailable state. */
 	value: string | undefined;
 };
 
 export const KeyFigure = ({ label, hint, icon, value }: KeyFigureProps) => {
+	if (value === undefined) {
+		return;
+	}
+
 	return (
-		<Card
+		<FigureCard
 			label={label}
 			icon={icon}
 		>
 			<Box
 				as="p"
-				color={value === undefined ? "foregroundSecondary" : "foregroundPrimary"}
+				color="foregroundPrimary"
 				fontFamily="display"
-				fontSize={value === undefined ? "base" : "2xl"}
+				fontSize="2xl"
 				fontWeight="bold"
 				lineHeight="tight"
 			>
-				{value ?? UNAVAILABLE_LABEL}
+				{value}
 			</Box>
 			{hint !== undefined && <Typography variant="caption">{hint}</Typography>}
-		</Card>
+		</FigureCard>
+	);
+};
+
+export const FigureCard = ({
+	children,
+	label,
+	icon,
+}: {
+	children: ReactNode;
+	label: string;
+	icon?: IconName;
+}) => {
+	return (
+		<Box
+			backgroundColor="backgroundSurface"
+			borderColor="borderSecondary"
+			borderRadius="2xl"
+			borderStyle="solid"
+			borderWidth={2}
+			gap={3}
+			paddingHorizontal={4}
+			paddingVertical={3.5}
+			unsafe_style={{ display: "grid", gridRow: "span 2", gridTemplateRows: "subgrid" }}
+		>
+			<Box
+				alignItems="center"
+				display="flex"
+				gap={2}
+			>
+				{icon !== undefined && (
+					<Box
+						color="foregroundAccent"
+						display="inline-flex"
+						lineHeight="none"
+					>
+						<Icon
+							name={icon}
+							size={16}
+						/>
+					</Box>
+				)}
+				<Box
+					as="p"
+					color="foregroundSecondary"
+					fontFamily="mono"
+					fontSize="xs"
+					fontWeight="bold"
+					letterSpacing="0.06em"
+					lineHeight="tight"
+					textTransform="uppercase"
+				>
+					{label}
+				</Box>
+			</Box>
+			<Box
+				display="flex"
+				flexDirection="column"
+				gap={3}
+			>
+				{children}
+			</Box>
+		</Box>
 	);
 };
 
@@ -60,7 +125,11 @@ export const DataSection = ({ children, id, title, description, sources }: DataS
 				<Typography variant="subTitle">{title}</Typography>
 				<Typography variant="body">{description}</Typography>
 			</Box>
-			{children ?? <Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>}
+			{children === undefined || children === null || children === false ? (
+				<Typography variant="caption">{UNAVAILABLE_LABEL}</Typography>
+			) : (
+				children
+			)}
 			{sources !== undefined && <SourceLinks sources={sources} />}
 		</Box>
 	);

@@ -26,7 +26,7 @@ Choisissez une commune pour afficher sa fiche :
 
 Le site couvre les communes d'au moins 20 000 habitants et toutes les communes d'Île-de-France.
 
-Le site est généré à la construction (Astro) : chaque commune a sa page HTML, sans JavaScript côté client hormis deux petits scripts d'amélioration progressive pour la recherche. Sans JavaScript, la recherche renvoie vers la liste des communes.
+Le site est généré à la construction (Astro) : chaque commune a sa page HTML. La recherche utilise un composant React interactif et des scripts d'amélioration progressive. Sans JavaScript, la liste des communes reste accessible.
 
 <br>
 

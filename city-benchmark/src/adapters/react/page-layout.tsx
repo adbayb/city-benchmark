@@ -1,4 +1,4 @@
-import { Box, Card, Link, Stack, Typography } from "@adbayb/design-system";
+import { Box, Link, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
 import { toHref } from "./format";
 
@@ -35,9 +35,10 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 					>
 						<img
 							alt=""
-							height="36"
+							height="24"
 							src={toHref(baseUrl, "favicon.svg")}
-							width="36"
+							style={{ height: 24, width: 24 }}
+							width="24"
 						/>
 						<Link
 							hasTrailingIcon={false}
@@ -73,15 +74,35 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 					</Box>
 				)}
 				<Box as="main">{children}</Box>
-				<Box as="footer">
-					<Card>
+				<Box
+					as="footer"
+					borderColor="borderSecondary"
+					borderStyle="solid"
+					borderTopWidth={1}
+					paddingTop={6}
+				>
+					<Stack
+						alignItems="stretch"
+						gap={2}
+					>
+						<Box
+							as="h2"
+							color="foregroundPrimary"
+							fontSize="sm"
+							fontWeight="bold"
+						>
+							À propos des données
+						</Box>
 						<Typography variant="caption">
 							Données publiques issues de l’INSEE, de la DGFiP, du Cerema, de
 							Géorisques et du ministère de l’Éducation nationale, sous Licence
-							Ouverte Etalab 2.0. Les montants affichés sont indicatifs et ne
-							remplacent pas un avis d’imposition ni une étude de sol.
+							Ouverte Etalab 2.0.
 						</Typography>
-					</Card>
+						<Typography variant="caption">
+							Les montants affichés sont indicatifs et ne remplacent pas un avis
+							d’imposition ni une étude de sol.
+						</Typography>
+					</Stack>
 				</Box>
 			</Stack>
 		</Box>

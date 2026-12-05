@@ -1,6 +1,8 @@
 ---
 import Layout from "../layout.astro";
-import { HomePage, SEARCH_FORM_ID, SEARCH_INPUT_NAME } from "../../react/home-page";
+import { CitySearch } from "../../react/city-search";
+import { getCityHref } from "../../react/format";
+import { getCityOptionLabel, HomePage, SEARCH_FORM_ID, SEARCH_INPUT_NAME } from "../../react/home-page";
 import { isDemoData, listCities } from "../../../startup/astro";
 
 const cities = await listCities();
@@ -14,7 +16,19 @@ const cities = await listCities();
 		baseUrl={import.meta.env.BASE_URL}
 		cities={cities}
 		isDemoData={isDemoData}
-	/>
+	>
+		<CitySearch
+			baseUrl={import.meta.env.BASE_URL}
+			options={cities.map((city) => ({
+				label: getCityOptionLabel(city),
+				value: getCityHref(import.meta.env.BASE_URL, city.slug),
+			}))}
+			client:load
+		/>
+	</HomePage>
+	<noscript slot="scripts">
+		<style>#recherche-commune { display: none; }</style>
+	</noscript>
 	<script
 		slot="scripts"
 		is:inline
@@ -23,18 +37,19 @@ const cities = await listCities();
 			inputName: SEARCH_INPUT_NAME,
 		}}
 	>
-		/*
-		 * Progressive enhancement: direct navigation. Without JavaScript, the form
-		 * falls back to the list of every commune.
-		 */
+		// Navigate directly to the selected commune.
 		const form = document.querySelector(`#${formId}`);
 		const input = form?.elements.namedItem(inputName);
 
-		if (input instanceof HTMLSelectElement) {
+		if (input instanceof HTMLInputElement) {
 			form.addEventListener("submit", (event) => {
 				if (input.value) {
 					event.preventDefault();
 					globalThis.location.assign(input.value);
+				} else {
+					const query = form.querySelector("#commune-select");
+
+					if (query instanceof HTMLInputElement) {input.value = query.value.trim();}
 				}
 			});
 		}
