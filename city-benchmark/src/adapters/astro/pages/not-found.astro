@@ -1,0 +1,15 @@
+---
+import Layout from "../layout.astro";
+import { NotFoundPage } from "../../react/not-found-page";
+import { isDemoData } from "../../../startup/astro";
+---
+
+<Layout
+	description="Cette page n'existe pas."
+	title="Page introuvable | Ma future commune"
+>
+	<NotFoundPage
+		baseUrl={import.meta.env.BASE_URL}
+		isDemoData={isDemoData}
+	/>
+</Layout>

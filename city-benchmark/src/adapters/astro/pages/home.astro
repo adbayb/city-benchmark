@@ -1,0 +1,66 @@
+---
+import Layout from "../layout.astro";
+import {
+	CITY_OPTIONS_ID,
+	HomePage,
+	SEARCH_FORM_ID,
+	SEARCH_INPUT_NAME,
+} from "../../react/home-page";
+import { isDemoData, listCities } from "../../../startup/astro";
+
+const cities = await listCities();
+---
+
+<Layout
+	description="Taxe foncière, prix immobiliers, revenus, éducation, écoles et risques : comparez les communes françaises avant de faire construire votre maison."
+	title="Ma future commune : où faire construire sa maison ?"
+>
+	<HomePage
+		baseUrl={import.meta.env.BASE_URL}
+		cities={cities}
+		isDemoData={isDemoData}
+	/>
+	<script
+		slot="scripts"
+		is:inline
+		define:vars={{
+			formId: SEARCH_FORM_ID,
+			inputName: SEARCH_INPUT_NAME,
+			optionsId: CITY_OPTIONS_ID,
+		}}
+	>
+		/*
+		 * Progressive enhancement: suggestions and direct navigation. Without JavaScript, the form
+		 * falls back to the list of every commune.
+		 */
+		const form = document.querySelector(`#${formId}`);
+		const input = form?.elements.namedItem(inputName);
+		const options = document.querySelector(`#${optionsId}`)?.options ?? [];
+
+		if (input instanceof HTMLInputElement) {
+			input.setAttribute("list", optionsId);
+			input.setAttribute("autocomplete", "off");
+
+			form.addEventListener("submit", (event) => {
+				const query = input.value.trim().toLocaleLowerCase("fr");
+				const labels = [...options];
+
+				const exactMatch = labels.find((option) => {
+					return option.value.toLocaleLowerCase("fr") === query;
+				});
+
+				// A bare name only matches when no homonym exists in another department.
+				const nameMatches = labels.filter((option) => {
+					return option.value.toLocaleLowerCase("fr").startsWith(`${query} (`);
+				});
+
+				const match = exactMatch ?? (nameMatches.length === 1 ? nameMatches[0] : undefined);
+
+				if (match?.dataset.href) {
+					event.preventDefault();
+					globalThis.location.assign(match.dataset.href);
+				}
+			});
+		}
+	</script>
+</Layout>

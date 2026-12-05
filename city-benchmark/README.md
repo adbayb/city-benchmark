@@ -11,11 +11,17 @@
 Saisissez le nom d'une commune pour afficher sa fiche :
 
 - **Fiscalité locale** : taux global de taxe foncière (bâti, avec la part de la commune, de l’intercommunalité et des autres collectivités, et non bâti), taxe d'enlèvement des ordures ménagères, taxe d'habitation sur les résidences secondaires, et estimation de la taxe foncière d'une maison.
+- **Construire** : prix médian au m² et surface médiane des terrains à bâtir vendus sur trois ans, taux et estimation de la taxe d'aménagement, document d'urbanisme en vigueur (PLU, PLUi, carte communale ou RNU), zone ABC du prêt à taux zéro.
 - **Marché immobilier** : prix médians au m² des maisons et appartements, nombre de ventes.
+- **Population et logement** : évolution de la population sur une dizaine d'années, part de maisons, de propriétaires occupants, de logements vacants et de résidences secondaires.
 - **Revenus et emploi** : niveau de vie médian, taux de pauvreté, taux de chômage.
 - **Niveau d'éducation** : répartition de la population par diplôme le plus élevé.
 - **Écoles** : nombre d'écoles, de collèges et de lycées ouverts.
-- **Risques** : risques recensés, zone sismique, potentiel radon, arrêtés de catastrophe naturelle.
+- **Services et connectivité** : médecins, pharmacies, crèches, commerces, gares et autres équipements du quotidien, part des locaux raccordables à la fibre.
+- **Sécurité** : crimes et délits enregistrés, en nombre et pour 1 000 habitants.
+- **Risques** : risques recensés, zone sismique, potentiel radon, retrait-gonflement des argiles, arrêtés de catastrophe naturelle.
+
+Le site couvre les communes d'au moins 20 000 habitants et toutes les communes d'Île-de-France.
 
 Le site est généré à la construction (Astro) : chaque commune a sa page HTML, sans JavaScript côté client hormis deux petits scripts d'amélioration progressive pour la recherche. Sans JavaScript, la recherche renvoie vers la liste des communes.
 
@@ -47,10 +53,11 @@ CITY_MIN_POPULATION=20000 pnpm build
 pnpm start
 ```
 
-| Variable              | Valeurs          | Défaut  | Rôle                                                     |
-| --------------------- | ---------------- | ------- | -------------------------------------------------------- |
-| `CITY_DATA_SOURCE`    | `real` \| `fake` | `real`  | Source des données : API publiques ou échantillon local. |
-| `CITY_MIN_POPULATION` | entier           | `20000` | Population minimale d'une commune pour avoir une fiche.  |
+| Variable                | Valeurs                              | Défaut  | Rôle                                                                                                    |
+| ----------------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
+| `CITY_DATA_SOURCE`      | `real` \| `fake`                     | `real`  | Source des données : API publiques ou échantillon local.                                                |
+| `CITY_MIN_POPULATION`   | entier                               | `20000` | Population minimale d'une commune pour avoir une fiche.                                                 |
+| `CITY_INCLUDED_REGIONS` | codes INSEE séparés par des virgules | `11`    | Régions dont toutes les communes ont une fiche, quelle que soit leur population (`11` : Île-de-France). |
 
 ### Publication sur GitHub Pages
 
@@ -60,36 +67,41 @@ Le job `deploy` du workflow `.github/workflows/continuous-delivery.yml` construi
 
 ## 🏗️ Architecture
 
-Le code suit une architecture hexagonale, regroupée dans la tranche `src/city-profile/` :
+Le code suit une architecture hexagonale :
 
 ```
 src/
-├── city-profile/
-│   ├── hexagon/            # Cœur métier, sans entrée/sortie
-│   │   ├── domain/         # Types et règles (estimation de la taxe foncière, parts, densité…)
-│   │   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
-│   │   ├── ports/driven/   # Contrats des sources de données
-│   │   └── use-cases/      # ListCities, GetCityProfiles
-│   ├── adapters/           # Un dossier par API publique, `fake/` pour les échantillons,
-│   │                       # `react/` pour les vues et `astro/` pour la mise en page
-│   └── startup/astro.ts    # Racine de composition : choisit les adaptateurs selon l'environnement
-└── pages/                  # Routes Astro, simples adaptateurs pilotes
+├── hexagon/            # Cœur métier, sans entrée/sortie
+│   ├── domain/         # Types et règles (taxe foncière, taxe d'aménagement, médianes des terrains…)
+│   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
+│   ├── ports/driven/   # Contrats des sources de données
+│   └── use-cases/      # ListCities, GetCityProfiles
+├── adapters/           # Un dossier par API publique, `http/` pour le client partagé, `fake/` pour les échantillons,
+│                       # `react/` pour les vues, `astro/` pour la mise en page et les pages
+└── startup/astro.ts    # Racine de composition : choisit les adaptateurs selon l'environnement
 ```
 
-Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Une source indisponible n'interrompt pas la construction : la section concernée affiche « Donnée indisponible ».
+Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les pages Astro, simples adaptateurs pilotes, sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Une source indisponible n'interrompt pas la construction : la section concernée affiche « Donnée indisponible ».
 
 <br>
 
 ## 📚 Sources des données
 
-| Donnée                                  | Source                                                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Communes, population, superficie        | [API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif)                                                     |
-| Taux d'imposition locale                | [DGFiP, fiscalité locale des particuliers (REI)](https://data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/) |
-| Revenus, diplômes, chômage              | [INSEE, API Melodi](https://portail-api.insee.fr/) (Filosofi, recensement de la population)                                        |
-| Prix immobiliers                        | [Cerema, API DV3F](https://apidf-preprod.cerema.fr/) (issue des DVF)                                                               |
-| Risques, sismicité, radon, catastrophes | [Géorisques](https://www.georisques.gouv.fr/doc-api)                                                                               |
-| Établissements scolaires                | [Annuaire de l'éducation](https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/)                                |
+| Donnée                                       | Source                                                                                                                                                                           |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Communes, population, superficie             | [API Découpage administratif](https://geo.api.gouv.fr/decoupage-administratif)                                                                                                   |
+| Taux d'imposition locale                     | [DGFiP, fiscalité locale des particuliers (REI)](https://data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/)                                               |
+| Revenus, diplômes, chômage                   | [INSEE, API Melodi](https://portail-api.insee.fr/) (Filosofi, recensement de la population)                                                                                      |
+| Prix immobiliers                             | [Cerema, API DV3F](https://apidf-preprod.cerema.fr/) (issue des DVF)                                                                                                             |
+| Risques, sismicité, radon, catastrophes      | [Géorisques](https://www.georisques.gouv.fr/doc-api)                                                                                                                             |
+| Établissements scolaires                     | [Annuaire de l'éducation](https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/)                                                                              |
+| Ventes de terrains à bâtir                   | [DVF géolocalisées (Etalab)](https://files.data.gouv.fr/geo-dvf/)                                                                                                                |
+| Taxe d'aménagement                           | [DGFiP, délibérations de taxe d'aménagement](https://data.economie.gouv.fr/explore/dataset/delta_deliberation_tam_17_01_23/)                                                     |
+| Documents d'urbanisme                        | [Géoportail de l'urbanisme](https://www.geoportail-urbanisme.gouv.fr/)                                                                                                           |
+| Zonage ABC                                   | [Ministère du Logement](https://www.data.gouv.fr/fr/datasets/liste-des-communes-selon-le-zonage-abc/)                                                                            |
+| Fibre optique                                | [Arcep, Ma connexion internet](https://data.arcep.fr/fixe/maconnexioninternet/)                                                                                                  |
+| Équipements, population historique, logement | [INSEE, API Melodi](https://portail-api.insee.fr/) (BPE, recensement de la population)                                                                                           |
+| Délinquance enregistrée                      | [SSMSI](https://www.data.gouv.fr/fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/) |
 
 Ces données sont publiées sous [Licence Ouverte Etalab 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Les montants affichés sont indicatifs.
 

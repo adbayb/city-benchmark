@@ -1,0 +1,176 @@
+import type { HousingZone } from "../../domain/housing-zoning";
+import type { FacilityKind } from "../../domain/local-services";
+import type { ClayShrinkSwellExposure } from "../../domain/natural-risks";
+import type { PlanningDocumentKind } from "../../domain/planning-document";
+import type { CitySummaryOutput, TerritoryOutput } from "./list-cities-port";
+
+export type BroadbandOutput = {
+	/** ISO date. */
+	date: string;
+	/** Percent of premises eligible to fibre. */
+	fibreCoverageShare: number | undefined;
+	premises: number;
+};
+
+/** Each section is `undefined` when its source has no data for the commune. */
+export type CityProfileOutput = CitySummaryOutput & {
+	areaKm2: number | undefined;
+	broadband: BroadbandOutput | undefined;
+	crime: CrimeOutput | undefined;
+	/** Inhabitants per km². */
+	density: number | undefined;
+	developmentTax: DevelopmentTaxOutput | undefined;
+	education: EducationOutput | undefined;
+	employment: EmploymentOutput | undefined;
+	housing: HousingOutput | undefined;
+	housingZone: HousingZone | undefined;
+	income: IncomeOutput | undefined;
+	intercommunality: TerritoryOutput | undefined;
+	landPrices: LandPricesOutput | undefined;
+	localServices: LocalServicesOutput | undefined;
+	localTaxes: LocalTaxesOutput | undefined;
+	naturalRisks: NaturalRisksOutput | undefined;
+	planningDocument: PlanningDocumentOutput | undefined;
+	populationTrend: PopulationTrendOutput | undefined;
+	realEstate: RealEstateOutput | undefined;
+	region: TerritoryOutput | undefined;
+	schools: SchoolsOutput | undefined;
+};
+
+export type CrimeOutput = {
+	offences: readonly {
+		label: string;
+		/** `undefined` when not published (small counts). */
+		count: number | undefined;
+		/** Per 1,000 inhabitants, or per 1,000 dwellings for burglaries. */
+		ratePerThousand: number | undefined;
+	}[];
+	year: number;
+};
+
+/** Rates are in percent. */
+export type DevelopmentTaxOutput = {
+	baseRate: number | undefined;
+	/** Communal part, in euros, for a main residence of the given floor area. */
+	estimate: undefined | { amount: number; floorArea: number };
+	maxSectorRate: number | undefined;
+	year: number;
+};
+
+/** Shares of the population aged 15 or more out of school, in percent. */
+export type EducationOutput = {
+	baccalaureateShare: number;
+	higherEducationShare: number;
+	noDiplomaShare: number;
+	secondaryShare: number;
+	year: number;
+};
+
+export type EmploymentOutput = {
+	/** Percent of the labour force aged 15 to 64. */
+	unemploymentRate: number;
+	year: number;
+};
+
+/** Profiles of every covered commune, sorted by name. */
+export type GetCityProfilesOutput = readonly CityProfileOutput[];
+
+export type GetCityProfilesPort = {
+	getCityProfiles: () => Promise<GetCityProfilesOutput>;
+};
+
+/** Shares are in percent. */
+export type HousingOutput = {
+	dwellings: number;
+	houseShare: number | undefined;
+	/** Relative to main residences. */
+	ownerOccupiedShare: number | undefined;
+	secondaryResidenceShare: number | undefined;
+	vacancyShare: number | undefined;
+	year: number;
+};
+
+export type IncomeOutput = {
+	/** Euros per year and consumption unit. */
+	medianLivingStandard: number | undefined;
+	/** Percent. */
+	povertyRate: number | undefined;
+	year: number;
+};
+
+/** Building-land sales of plots suited to a single house, over a span of years. */
+export type LandPricesOutput = {
+	fromYear: number;
+	/** Square meters. */
+	medianPlotArea: number;
+	/** Euros. */
+	medianPricePerSquareMeter: number;
+	salesCount: number;
+	toYear: number;
+};
+
+export type LocalServicesOutput = {
+	facilityCounts: Readonly<Record<FacilityKind, number>>;
+	year: number;
+};
+
+/** Rates are in percent. */
+export type LocalTaxesOutput = {
+	/** Global TFPB rate split by local authority; `others` covers syndicates and special taxes. */
+	developedLandBreakdown: undefined | { city: number; intercommunality: number; others: number };
+	developedLandRate: number | undefined;
+	/** Yearly amounts, in euros, for a reference cadastral rental value. */
+	estimate: {
+		propertyTax: number | undefined;
+		rentalValue: number;
+		wasteCollectionTax: number | undefined;
+	};
+	secondaryHousingRate: number | undefined;
+	undevelopedLandRate: number | undefined;
+	wasteCollectionRate: number | undefined;
+	year: number;
+};
+
+export type NaturalRisksOutput = {
+	clayShrinkSwellExposure: ClayShrinkSwellExposure | undefined;
+	hazards: readonly string[];
+	naturalDisasterCount: number | undefined;
+	/** 1 (low) to 3 (significant). */
+	radonPotential: number | undefined;
+	/** 1 (very low) to 5 (strong). */
+	seismicZone: number | undefined;
+};
+
+export type PlanningDocumentOutput = {
+	/** ISO date. */
+	approvalDate: string | undefined;
+	kind: PlanningDocumentKind;
+};
+
+/** Rates are in percent; the annual rate is compounded. */
+export type PopulationTrendOutput = {
+	annualChangeRate: number;
+	changeRate: number;
+	fromPopulation: number;
+	fromYear: number;
+	toPopulation: number;
+	toYear: number;
+};
+
+export type PropertyMarketOutput = {
+	/** Euros. */
+	medianPricePerSquareMeter: number;
+	salesCount: number | undefined;
+};
+
+export type RealEstateOutput = {
+	apartments: PropertyMarketOutput | undefined;
+	houses: PropertyMarketOutput | undefined;
+	year: number;
+};
+
+export type SchoolsOutput = {
+	highSchools: number;
+	middleSchools: number;
+	primarySchools: number;
+};

@@ -1,0 +1,80 @@
+import type { HousingStock, HousingStockPort } from "../../hexagon";
+import type { GetJson } from "../http";
+import { lookupInBatches } from "../http";
+import { fetchLatestMelodiValues } from "./melodi";
+
+const TOTAL = "_T";
+const DWELLINGS = "DWELLINGS";
+const MAIN_RESIDENCE = "DW_MAIN";
+const SECONDARY_RESIDENCE = "DW_SEC_DW_OCC";
+const VACANT = "DW_VAC";
+const OWNER = "100";
+const HOUSE = "1";
+
+/** Census dwellings (INSEE): occupancy, tenure of main residences, and dwelling type. */
+export class InseeMelodiHousingStock implements HousingStockPort {
+	private readonly getJson: GetJson;
+
+	public constructor(getJson: GetJson) {
+		this.getJson = getJson;
+	}
+
+	public async findByCityCodes(cityCodes: readonly string[]) {
+		const { getJson } = this;
+
+		const fetchBreakdown = async (
+			batch: readonly string[],
+			keyDimension: string,
+			filters: Readonly<Record<string, readonly string[]>>,
+		) => {
+			return new Map(
+				await fetchLatestMelodiValues(getJson, {
+					cityCodes: batch,
+					dataset: "DS_RP_LOGEMENT_PRINC",
+					filters: { RP_MEASURE: [DWELLINGS], ...filters },
+					keyDimension,
+				}),
+			);
+		};
+
+		return lookupInBatches({
+			batchSize: 50,
+			cityCodes,
+			async fetchBatch(batch) {
+				// Sequential: the three queries share the INSEE rate limit anyway.
+				const occupancy = await fetchBreakdown(batch, "OCS", {});
+
+				const tenure = await fetchBreakdown(batch, "TSH", {
+					OCS: [MAIN_RESIDENCE],
+					TSH: [OWNER, TOTAL],
+				});
+
+				const dwellingType = await fetchBreakdown(batch, "TDW", {
+					OCS: [TOTAL],
+					TDW: [HOUSE, TOTAL],
+				});
+
+				return [...occupancy].flatMap(([cityCode, { valuesByKey, year }]) => {
+					const dwellings = valuesByKey.get(TOTAL);
+
+					if (dwellings === undefined) {
+						return [];
+					}
+
+					const stock: HousingStock = {
+						dwellings,
+						houses: dwellingType.get(cityCode)?.valuesByKey.get(HOUSE),
+						mainResidences: valuesByKey.get(MAIN_RESIDENCE),
+						ownerOccupied: tenure.get(cityCode)?.valuesByKey.get(OWNER),
+						secondaryResidences: valuesByKey.get(SECONDARY_RESIDENCE),
+						vacantDwellings: valuesByKey.get(VACANT),
+						year,
+					};
+
+					return [[cityCode, stock] as const];
+				});
+			},
+			source: "INSEE Melodi (logement)",
+		});
+	}
+}

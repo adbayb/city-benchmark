@@ -5,7 +5,7 @@
 			"dependsOn": ["^build"],
 			"cache": true,
 			"outputs": ["dist/**"],
-			"env": ["CITY_DATA_SOURCE", "CITY_MIN_POPULATION"]
+			"env": ["CITY_DATA_SOURCE", "CITY_INCLUDED_REGIONS", "CITY_MIN_POPULATION"]
 		},
 		"start": {
 			"dependsOn": ["build"],

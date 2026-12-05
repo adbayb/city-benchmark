@@ -1,0 +1,107 @@
+import type { PlanningDocument, PlanningDocumentKind, PlanningDocumentPort } from "../../hexagon";
+import type { GetJson } from "../http";
+import { lookupInBatches, toArray, toRecord, toText } from "../http";
+
+const GPU_URL = "https://www.geoportail-urbanisme.gouv.fr/api/document";
+const GEO_API_URL = "https://geo.api.gouv.fr/communes";
+const KINDS: ReadonlySet<string> = new Set<PlanningDocumentKind>(["CC", "PLU", "PLUi", "POS"]);
+// Uploaded file names end with the approval date, e.g. `78490_PLU_20250213`.
+const APPROVAL_DATE_PATTERN = /_(?<year>\d{4})(?<month>\d{2})(?<day>\d{2})(?:_|$)/u;
+
+export type GeoportailUrbanismePlanningDocumentOptions = {
+	/** API Découpage administratif HTTP client, to find the intercommunality of a commune. */
+	getGeoJson: GetJson;
+	/** Géoportail de l'urbanisme HTTP client. */
+	getGpuJson: GetJson;
+};
+
+/**
+ * Géoportail de l'urbanisme (IGN, DGALN): planning documents in force, published either for the
+ * commune or, for an intercommunal plan (PLUi), for its intercommunality.
+ */
+export class GeoportailUrbanismePlanningDocument implements PlanningDocumentPort {
+	private readonly getGeoJson: GetJson;
+
+	private readonly getGpuJson: GetJson;
+
+	public constructor(options: GeoportailUrbanismePlanningDocumentOptions) {
+		this.getGeoJson = options.getGeoJson;
+		this.getGpuJson = options.getGpuJson;
+	}
+
+	public async findByCityCodes(cityCodes: readonly string[]) {
+		const { getGeoJson, getGpuJson } = this;
+
+		const fetchDocuments = async (grid: string) => {
+			return toArray(
+				await getGpuJson(`${GPU_URL}?grid=${grid}&status=document.production`),
+			).map((item) => {
+				return toRecord(item);
+			});
+		};
+
+		return lookupInBatches({
+			batchSize: 1,
+			cityCodes,
+			async fetchBatch([cityCode = ""]) {
+				const cityDocuments = await fetchDocuments(cityCode);
+
+				const isRnu = cityDocuments.some((document) => {
+					return toRecord(document.grid).rnu === true;
+				});
+
+				if (isRnu) {
+					return [[cityCode, { approvalDate: undefined, kind: "RNU" }] as const];
+				}
+
+				let document = selectLatest(cityDocuments);
+
+				if (document === undefined) {
+					const intercommunalityCode = toText(
+						toRecord(await getGeoJson(`${GEO_API_URL}/${cityCode}?fields=codeEpci`))
+							.codeEpci,
+					);
+
+					document =
+						intercommunalityCode === undefined
+							? undefined
+							: selectLatest(await fetchDocuments(intercommunalityCode));
+				}
+
+				return document === undefined ? [] : [[cityCode, document] as const];
+			},
+			source: "Géoportail de l'urbanisme",
+		});
+	}
+}
+
+/**
+ * A territory may list a safeguarded-sector plan (PSMV) or easements next to its main document.
+ *
+ * @param documents - The documents in force on a territory.
+ * @returns The most recently approved planning document, if any.
+ */
+const selectLatest = (documents: readonly Record<string, unknown>[]) => {
+	return documents
+		.flatMap((document): PlanningDocument[] => {
+			const kind = toText(document.type);
+
+			if (kind === undefined || !KINDS.has(kind)) {
+				return [];
+			}
+
+			const date = APPROVAL_DATE_PATTERN.exec(toText(document.originalName) ?? "")?.groups;
+
+			return [
+				{
+					approvalDate:
+						date === undefined ? undefined : `${date.year}-${date.month}-${date.day}`,
+					kind: kind as PlanningDocumentKind,
+				},
+			];
+		})
+		.toSorted((left, right) => {
+			return (left.approvalDate ?? "").localeCompare(right.approvalDate ?? "");
+		})
+		.at(-1);
+};
