@@ -47,10 +47,15 @@ import type {
 } from "../hexagon";
 
 /**
- * Composition root of the static site build: `DATA_SOURCE=fake` swaps every public API for
- * in-memory samples (offline builds and CI), `real` (default) queries the public APIs.
+ * Composition root of the static site build: `DATA_SOURCE=fake` (default) uses in-memory samples,
+ * while `real` queries the public APIs.
  */
-const DATA_SOURCE = process.env.DATA_SOURCE === "fake" ? "fake" : "real";
+const DATA_SOURCE = process.env.DATA_SOURCE ?? "fake";
+
+if (DATA_SOURCE !== "fake" && DATA_SOURCE !== "real") {
+	throw new Error("DATA_SOURCE must be 'fake' or 'real'");
+}
+
 const DEFAULT_MIN_POPULATION = 20_000;
 const DEFAULT_INCLUDED_REGION_CODES = "11";
 // Building-land sales are scarce: three years of transfers give more reliable medians.

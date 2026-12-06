@@ -5,13 +5,14 @@ import type { ReactNode } from "react";
 export const UNAVAILABLE_LABEL = "Donnée indisponible";
 
 type KeyFigureProps = {
+	children?: ReactNode;
 	label: string;
 	hint?: string | undefined;
 	icon: IconName;
 	value: string | undefined;
 };
 
-export const KeyFigure = ({ label, hint, icon, value }: KeyFigureProps) => {
+export const KeyFigure = ({ children, label, hint, icon, value }: KeyFigureProps) => {
 	if (value === undefined) {
 		return;
 	}
@@ -32,6 +33,7 @@ export const KeyFigure = ({ label, hint, icon, value }: KeyFigureProps) => {
 				{value}
 			</Box>
 			{hint !== undefined && <Typography variant="caption">{hint}</Typography>}
+			{children}
 		</FigureCard>
 	);
 };
@@ -105,10 +107,18 @@ type DataSectionProps = {
 	id: string;
 	title: string;
 	description: string;
+	icon: IconName;
 	sources?: readonly { label: string; href: string }[];
 };
 
-export const DataSection = ({ children, id, title, description, sources }: DataSectionProps) => {
+export const DataSection = ({
+	children,
+	id,
+	title,
+	description,
+	icon,
+	sources,
+}: DataSectionProps) => {
 	return (
 		<Box
 			as="section"
@@ -122,7 +132,19 @@ export const DataSection = ({ children, id, title, description, sources }: DataS
 				flexDirection="column"
 				gap={2}
 			>
-				<Typography variant="subTitle">{title}</Typography>
+				<Box
+					alignItems="center"
+					display="flex"
+					gap={2}
+				>
+					<Box color="foregroundAccent">
+						<Icon
+							name={icon}
+							size={20}
+						/>
+					</Box>
+					<Typography variant="subTitle">{title}</Typography>
+				</Box>
 				<Typography variant="body">{description}</Typography>
 			</Box>
 			{children === undefined || children === null || children === false ? (
@@ -142,9 +164,10 @@ export const SourceLinks = ({
 }) => {
 	return (
 		<Box
+			alignItems="flex-start"
 			display="flex"
 			flexWrap="wrap"
-			gap={3}
+			gap={2}
 		>
 			<Typography variant="caption">Sources :</Typography>
 			{sources.map((source) => {

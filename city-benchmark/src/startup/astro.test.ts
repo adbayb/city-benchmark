@@ -38,6 +38,35 @@ describe("astro startup", () => {
 		vi.resetModules();
 	});
 
+	test.each([undefined, "fake"])(
+		"should use offline samples for DATA_SOURCE=%s",
+		async (source) => {
+			vi.stubEnv("DATA_SOURCE", source);
+
+			const fetch = vi.fn();
+
+			vi.stubGlobal("fetch", fetch);
+
+			const { isDemoData, listCities } = await import("./astro");
+			const cities = await listCities();
+
+			expect(isDemoData).toBe(true);
+
+			expect(
+				cities.some((city) => {
+					return city.name === "Nantes";
+				}),
+			).toBe(true);
+
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	test("should reject an invalid data source", async () => {
+		vi.stubEnv("DATA_SOURCE", "reel");
+		await expect(import("./astro")).rejects.toThrow("DATA_SOURCE must be 'fake' or 'real'");
+	});
+
 	test.each([
 		[undefined, undefined, ["78003", "44100", "44109"]],
 		["50000", " 52 ", ["44001", "44100", "44109"]],
@@ -49,8 +78,10 @@ describe("astro startup", () => {
 			vi.stubEnv("INCLUDED_REGIONS", includedRegions);
 			vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(communes)));
 
-			const { listCities } = await import("./astro");
+			const { isDemoData, listCities } = await import("./astro");
 			const cities = await listCities();
+
+			expect(isDemoData).toBe(false);
 
 			expect(
 				cities

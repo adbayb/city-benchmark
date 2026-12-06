@@ -14,6 +14,7 @@ import type {
 } from "../../hexagon";
 import { KeyFigure, UNAVAILABLE_LABEL } from "./data-display";
 import {
+	formatArea,
 	formatDate,
 	formatEuros,
 	formatInteger,
@@ -201,13 +202,33 @@ export const Services = ({ broadband, localServices }: ServicesProps) => {
 };
 
 type PopulationAndHousingProps = {
+	areaKm2: number | undefined;
+	density: number | undefined;
 	housing: HousingOutput | undefined;
+	population: number;
 	populationTrend: PopulationTrendOutput | undefined;
 };
 
-export const PopulationAndHousing = ({ housing, populationTrend }: PopulationAndHousingProps) => {
+export const PopulationAndHousing = ({
+	areaKm2,
+	density,
+	housing,
+	population,
+	populationTrend,
+}: PopulationAndHousingProps) => {
 	return (
 		<Grid minColumnWidth="14rem">
+			<KeyFigure
+				label="Population"
+				icon="heart"
+				value={`${formatInteger(population)} hab.`}
+			/>
+			<KeyFigure
+				label="Densité"
+				hint={areaKm2 === undefined ? undefined : `Superficie : ${formatArea(areaKm2)}`}
+				icon="grid"
+				value={density === undefined ? undefined : `${formatInteger(density)} hab./km²`}
+			/>
 			<KeyFigure
 				label="Évolution de la population"
 				hint={

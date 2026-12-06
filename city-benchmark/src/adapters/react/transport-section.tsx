@@ -29,6 +29,7 @@ export const TransportSection = ({ transport }: { transport: Transport | undefin
 			id="transports"
 			title="Transports ferroviaires"
 			description="Lignes et stations situées dans la commune. La desserte des communes voisines n'est pas incluse."
+			icon="list"
 			sources={sources}
 		>
 			{transport === undefined ? (

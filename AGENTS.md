@@ -11,7 +11,7 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 - Repository: `git@github.com:adbayb/ma-future-commune.git` (`adbayb/ma-future-commune`).
 - `city-benchmark/`: private Astro static site (React views, `@adbayb/design-system`, a hydrated search component and inline progressive-enhancement scripts), deployed to GitHub Pages at `https://adbayb.github.io/ma-future-commune/` by the `deploy` job of `.github/workflows/continuous-delivery.yml`. Content is in French.
 - `city-benchmark/src/`: hexagonal architecture, no slice folder. `hexagon/` (domain, driver/driven ports, use cases; no I/O) is imported by adapters/startup only through `hexagon/index.ts`; `adapters/` holds API clients (one folder per provider; shared HTTP client, batching and parsing in `http/`, imported via its `index.ts`), `fake/` samples, `react/` views, `astro/` layout and pages; `startup/astro.ts` is the composition root. Pages in `adapters/astro/pages/` stay thin driver adapters and are routed by the `adapterRoutes` integration in `city-benchmark/astro.config.ts` (no `src/pages/`): register new pages in its `ROUTES`.
-- Build data source: `DATA_SOURCE=fake` uses offline samples (CI, `.github/workflows/workflow.yml`); `real` (default) calls the public APIs at build time. `MIN_POPULATION` (default 20000) and `INCLUDED_REGIONS` (default `11`, every Île-de-France commune) bound covered communes. All are declared in `turbo.json` `env`.
+- Build data source: `DATA_SOURCE=fake` (default) uses offline samples; `real` calls the public APIs at build time and is set for the GitHub Pages deploy job. `MIN_POPULATION` (default 20000) and `INCLUDED_REGIONS` (default `11`, every Île-de-France commune) bound covered communes. All are declared in `turbo.json` `env`.
 - Root configs: `oxlint.config.ts` extends the `@adbayb/stack` preset (Astro override), `oxfmt.config.ts` re-exports its preset; `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
 - Workspace: `city-benchmark`, `tools/*` (`pnpm-workspace.yaml`, `saveExact`). Add nested `AGENTS.md` for package-specific rules; nearest wins.
 
@@ -29,7 +29,7 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 
 Root scripts are thin wrappers; use them, not raw tools.
 
-- `pnpm build` -> `stack build`: cached turbo build of the static site to `city-benchmark/dist/**` via Astro (`DATA_SOURCE=fake pnpm build` works offline).
+- `pnpm build` -> `stack build`: cached turbo build of the static site to `city-benchmark/dist/**` via Astro (offline by default).
 - `pnpm check` -> `stack check`: build + dependency/template/format/code checks; commit checks are separate (`--filter commit` or hook).
 - `pnpm fix` -> `stack fix`: cached build, then oxlint + oxfmt autofix.
 - `pnpm test` -> `stack test`: turbo tests, build first.

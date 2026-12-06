@@ -41,13 +41,13 @@ pnpm install
 1️⃣ Construire le site avec les données de démonstration (hors ligne, rapide) :
 
 ```bash
-DATA_SOURCE=fake pnpm build
+pnpm build
 ```
 
 2️⃣ Construire le site avec les données publiques (plusieurs dizaines de minutes, limité par le débit des API) :
 
 ```bash
-MIN_POPULATION=20000 pnpm build
+DATA_SOURCE=real MIN_POPULATION=20000 pnpm build
 ```
 
 3️⃣ Prévisualiser le site généré dans `city-benchmark/dist` :
@@ -58,7 +58,7 @@ pnpm start
 
 | Variable           | Valeurs                              | Défaut  | Rôle                                                                                                    |
 | ------------------ | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
-| `DATA_SOURCE`      | `real` \| `fake`                     | `real`  | Source des données : API publiques ou échantillon local.                                                |
+| `DATA_SOURCE`      | `real` \| `fake`                     | `fake`  | Source des données : API publiques ou échantillon local.                                                |
 | `MIN_POPULATION`   | entier                               | `20000` | Population minimale d'une commune pour avoir une fiche.                                                 |
 | `INCLUDED_REGIONS` | codes INSEE séparés par des virgules | `11`    | Régions dont toutes les communes ont une fiche, quelle que soit leur population (`11` : Île-de-France). |
 

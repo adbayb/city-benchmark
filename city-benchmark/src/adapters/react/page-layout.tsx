@@ -77,7 +77,7 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 				<Box
 					as="footer"
 					borderColor="borderSecondary"
-					borderStyle="solid"
+					borderTopStyle="solid"
 					borderTopWidth={1}
 					paddingTop={6}
 				>

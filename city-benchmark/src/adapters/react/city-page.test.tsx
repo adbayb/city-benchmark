@@ -38,9 +38,176 @@ describe(CityPage, () => {
 		);
 
 		expect(html).toContain('href="https://www.ville-ideale.fr/nantes_44109"');
+		expect(html).toContain("Avis des habitants");
 		expect(html).toContain("Consulter les avis sur Ville Idéale");
-		expect(html).toContain("pas nécessairement représentatifs");
+		expect(html).toContain('aria-describedby="reviews-disclaimer"');
+		expect(html).toMatch(/id="reviews-disclaimer"[^>]*>[\s\S]*?Les avis sur Ville Idéale/u);
 	});
+
+	test("should display decorative icons beside city section headings", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../startup/astro");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={profile}
+			/>,
+		);
+
+		for (const id of [
+			"fiscalite",
+			"immobilier",
+			"construire",
+			"population-logement",
+			"revenus",
+			"education",
+			"ecoles",
+			"services",
+			"transports",
+			"securite",
+			"risques",
+		]) {
+			const section = new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`, "u").exec(
+				html,
+			)?.[0];
+
+			expect(section).toMatch(/<svg aria-hidden="true"[^>]*>[\s\S]*?<\/svg>[\s\S]*?<h2/u);
+		}
+	});
+
+	test("should keep four priority figures in the overview and retain population details", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../startup/astro");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={{
+					...profile,
+					benchmark: { ...profile.benchmark, score: 70 },
+					housing: undefined,
+					populationTrend: undefined,
+				}}
+			/>,
+		);
+
+		const overview = html.slice(0, html.indexOf('id="fiscalite"'));
+
+		const population = html.slice(
+			html.indexOf('id="population-logement"'),
+			html.indexOf('id="revenus"'),
+		);
+
+		expect(overview).toContain("Score de la commune");
+
+		expect(
+			overview.slice(
+				overview.indexOf("Score de la commune"),
+				overview.indexOf("Cambriolages de logement"),
+			),
+		).toContain('href="/score/"');
+
+		expect(overview).toContain("Cambriolages de logement");
+		expect(overview).toContain("Prix médian d&#x27;un terrain");
+		expect(overview).toContain("Taxe foncière (bâti)");
+		expect(overview).not.toContain("Population</p>");
+		expect(overview).not.toContain("Densité");
+		expect(overview).not.toContain("Niveau de vie médian");
+		expect(overview).not.toContain("Taux de chômage");
+		expect(population).toContain("Population");
+		expect(population).toContain("Densité");
+		expect(population).toContain("Superficie");
+	});
+
+	test("should hide the score link when the score is unavailable", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../startup/astro");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={{ ...profile, benchmark: { ...profile.benchmark, score: undefined } }}
+			/>,
+		);
+
+		expect(html).not.toContain("Comprendre le calcul du score");
+		expect(html).toContain("Consulter les avis sur Ville Idéale");
+	});
+
+	test("should highlight the burglary rate and retain the recorded count as context", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../startup/astro");
+		const profile = getNantes(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={profile}
+			/>,
+		);
+
+		const overview = html.slice(0, html.indexOf('id="fiscalite"'));
+
+		expect(overview).toContain(">6,3 / 1 000</p>");
+		expect(overview).toContain("Pour 1 000 logements");
+
+		expect(overview).toContain(
+			`${new Intl.NumberFormat("fr-FR").format(1227)} faits enregistrés`,
+		);
+	});
+
+	test.each([
+		{
+			expected:
+				/Cambriolages de logement[\s\S]*?>0 \/ 1 000<\/p>[\s\S]*?0 faits enregistrés/u,
+			rate: 0,
+		},
+		{ expected: /^(?![\s\S]*Cambriolages de logement)/u, rate: undefined },
+	])(
+		"should show the burglary card only when rate $rate is available",
+		async ({ expected, rate }) => {
+			vi.stubEnv("DATA_SOURCE", "fake");
+
+			const { getCityProfiles } = await import("../../startup/astro");
+			const profile = getNantes(await getCityProfiles());
+
+			const html = renderToStaticMarkup(
+				<CityPage
+					baseUrl="/"
+					isDemoData
+					profile={{
+						...profile,
+						crime: {
+							offences: [
+								{
+									label: "Cambriolages de logement",
+									count: 0,
+									ratePerThousand: rate,
+								},
+							],
+							year: 2025,
+						},
+					}}
+				/>,
+			);
+
+			const overview = html.slice(0, html.indexOf('id="fiscalite"'));
+
+			expect(overview).toMatch(expected);
+		},
+	);
 
 	test("should display section sources separately from figures and tables", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
@@ -72,6 +239,14 @@ describe(CityPage, () => {
 		}
 
 		expect(html).not.toContain('id="sources"');
+		expect(html.slice(0, html.indexOf('id="fiscalite"'))).not.toContain("Sources :");
+
+		const populationSection = html.slice(
+			html.indexOf('id="population-logement"'),
+			html.indexOf('id="revenus"'),
+		);
+
+		expect(populationSection).toContain(`href="${DATA_SOURCES.cities}"`);
 	});
 
 	test("should retain the source when a section has no data", async () => {

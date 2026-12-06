@@ -21,10 +21,9 @@ import type {
 	RealEstateOutput,
 } from "../../hexagon";
 import { Building, PopulationAndHousing, Safety, Services } from "./building-sections";
-import { DataSection, FigureCard, KeyFigure, SourceLinks, UNAVAILABLE_LABEL } from "./data-display";
+import { DataSection, FigureCard, KeyFigure, UNAVAILABLE_LABEL } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
 import {
-	formatArea,
 	formatEuros,
 	formatInteger,
 	formatOptional,
@@ -95,35 +94,35 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					alignItems="stretch"
 					gap={4}
 				>
-					<KeyFigures profile={profile} />
-					<SourceLinks
-						sources={[
-							{ label: "Communes et population", href: DATA_SOURCES.cities },
-							{ label: "Fiscalité", href: DATA_SOURCES.taxes },
-							{ label: "Sécurité", href: DATA_SOURCES.crime },
-							{ label: "Immobilier", href: DATA_SOURCES.property },
-							{ label: "Terrains", href: DATA_SOURCES.land },
-							{ label: "Revenus et emploi", href: DATA_SOURCES.insee },
-						]}
+					<KeyFigures
+						baseUrl={baseUrl}
+						profile={profile}
 					/>
-					<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul du score</Link>
-					<Box>
+					<Card
+						label="Avis des habitants"
+						icon="heart"
+					>
 						<Link
+							aria-describedby="reviews-disclaimer"
 							href={`https://www.ville-ideale.fr/${profile.slug.slice(0, -(profile.code.length + 1))}_${encodeURIComponent(profile.code)}`}
 							isExternal
 						>
 							Consulter les avis sur Ville Idéale
 						</Link>
-						<Typography variant="caption">
-							Avis volontaires et subjectifs, pas nécessairement représentatifs.
-						</Typography>
-					</Box>
+						<Box id="reviews-disclaimer">
+							<Typography variant="caption">
+								Les avis sur Ville Idéale sont volontaires et subjectifs ; ils ne
+								sont pas nécessairement représentatifs.
+							</Typography>
+						</Box>
+					</Card>
 				</Stack>
 
 				<DataSection
 					id="fiscalite"
 					title="Fiscalité locale"
 					description="Taux votés par la commune et ses groupements. À base cadastrale égale, un taux plus élevé augmente la taxe ; le montant dépend aussi du bien."
+					icon="calendar"
 					sources={[{ label: "DGFiP : fiscalité locale", href: DATA_SOURCES.taxes }]}
 				>
 					{profile.localTaxes && <LocalTaxes localTaxes={profile.localTaxes} />}
@@ -133,6 +132,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="immobilier"
 					title="Marché immobilier"
 					description="Prix médians au mètre carré des logements existants : un prix élevé indique un marché plus coûteux, sans préjuger du prix d'un bien particulier."
+					icon="box"
 					sources={[{ label: "Cerema : DV3F", href: DATA_SOURCES.property }]}
 				>
 					{profile.realEstate !== undefined && available.realEstate && (
@@ -144,6 +144,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="construire"
 					title="Construire"
 					description="Prix des terrains à bâtir, taxe d'aménagement et règles d'urbanisme. Un prix ou un taux élevé augmente le coût, mais ne renseigne pas sur la constructibilité d'une parcelle."
+					icon="pencil"
 					sources={[
 						{ label: "DVF : terrains", href: DATA_SOURCES.land },
 						{ label: "DGFiP : taxe d'aménagement", href: DATA_SOURCES.developmentTax },
@@ -165,22 +166,26 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="population-logement"
 					title="Population et logement"
 					description="Dynamique démographique et composition du parc au recensement. Une hausse de population indique une croissance, sans en expliquer les causes."
+					icon="assign"
 					sources={[
+						{ label: "API Géo : communes et population", href: DATA_SOURCES.cities },
 						{ label: "INSEE : population et logement", href: DATA_SOURCES.insee },
 					]}
 				>
-					{available.populationAndHousing && (
-						<PopulationAndHousing
-							housing={profile.housing}
-							populationTrend={profile.populationTrend}
-						/>
-					)}
+					<PopulationAndHousing
+						areaKm2={profile.areaKm2}
+						density={profile.density}
+						housing={profile.housing}
+						population={profile.population}
+						populationTrend={profile.populationTrend}
+					/>
 				</DataSection>
 
 				<DataSection
 					id="revenus"
 					title="Revenus et emploi"
 					description="Niveau de vie et pauvreté des ménages fiscaux (Filosofi), chômage au sens du recensement."
+					icon="sparkle"
 					sources={[{ label: "INSEE : revenus et emploi", href: DATA_SOURCES.insee }]}
 				>
 					{available.incomeAndEmployment && (
@@ -220,6 +225,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="education"
 					title="Niveau d'éducation"
 					description="Diplôme le plus élevé obtenu par la population de 15 ans ou plus non scolarisée. Une part plus élevée décrit davantage de diplômés dans cette catégorie, pas la qualité des écoles locales."
+					icon="book"
 					sources={[{ label: "INSEE : recensement", href: DATA_SOURCES.insee }]}
 				>
 					{profile.education && <Education education={profile.education} />}
@@ -229,6 +235,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="ecoles"
 					title="Écoles, collèges et lycées"
 					description="Établissements ouverts, publics et privés, situés sur la commune. Le nombre ne mesure ni les places disponibles ni les établissements voisins."
+					icon="book"
 					sources={[{ label: "Annuaire de l'éducation", href: DATA_SOURCES.schools }]}
 				>
 					{profile.schools && (
@@ -259,6 +266,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="services"
 					title="Services et connectivité"
 					description="Équipements recensés dans la commune et éligibilité à la fibre. Des nombres plus élevés peuvent indiquer une offre plus large, sans mesurer la proximité ou la capacité."
+					icon="bolt"
 					sources={[
 						{ label: "INSEE : équipements", href: DATA_SOURCES.services },
 						{ label: "Arcep : fibre", href: DATA_SOURCES.broadband },
@@ -278,6 +286,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="securite"
 					title="Sécurité"
 					description="Crimes et délits enregistrés par la police et la gendarmerie. Un taux inférieur indique moins de faits enregistrés relativement à la population ou aux logements, pas l'absence de risque."
+					icon="alertOctagon"
 					sources={[
 						{ label: "SSMSI : délinquance enregistrée", href: DATA_SOURCES.crime },
 					]}
@@ -289,6 +298,7 @@ export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
 					id="risques"
 					title="Risques naturels et technologiques"
 					description="Risques recensés sur le territoire de la commune : à vérifier à l'échelle de la parcelle avant tout achat de terrain."
+					icon="alertTriangle"
 					sources={[{ label: "Géorisques", href: DATA_SOURCES.risks }]}
 				>
 					{profile.naturalRisks && <NaturalRisks naturalRisks={profile.naturalRisks} />}
@@ -312,14 +322,6 @@ const getSectionAvailability = (profile: CityProfileOutput) => {
 			profile.income?.povertyRate,
 			profile.employment,
 		),
-		populationAndHousing: hasData(
-			profile.populationTrend,
-			profile.housing?.houseShare,
-			profile.housing?.ownerOccupiedShare,
-			profile.housing?.vacancyShare,
-			profile.housing?.secondaryResidenceShare,
-			profile.housing?.socialRentalShare,
-		),
 		realEstate: hasData(profile.realEstate?.houses, profile.realEstate?.apartments),
 		services: hasData(profile.localServices, profile.broadband?.fibreCoverageShare),
 	};
@@ -331,9 +333,7 @@ const hasData = (...values: unknown[]) => {
 	});
 };
 
-const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
-	const housePrice = profile.realEstate?.houses?.medianPricePerSquareMeter;
-
+const KeyFigures = ({ baseUrl, profile }: { baseUrl: string; profile: CityProfileOutput }) => {
 	const burglary = profile.crime?.offences.find((offence) => {
 		return offence.label === "Cambriolages de logement";
 	});
@@ -342,51 +342,23 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 		<Grid minColumnWidth="14rem">
 			<KeyFigure
 				label="Score de la commune"
-				hint="Indice comparatif indicatif sur 100 ; plus élevé est favorable. Voir le calcul et ses limites."
+				hint="Indice comparatif indicatif sur 100 ; plus élevé est favorable."
 				icon="star"
 
 				value={formatOptional(profile.benchmark.score, (score) => {
 					return `${score} / 100`;
 				})}
-			/>
+			>
+				<Link href={toHref(baseUrl, "score/")}>Comprendre le calcul du score</Link>
+			</KeyFigure>
 			<KeyFigure
 				label="Cambriolages de logement"
 				hint={getBurglaryHint(profile)}
 				icon="alertTriangle"
 
-				value={formatOptional(burglary?.count, formatInteger)}
-			/>
-			<KeyFigure
-				label="Population"
-				icon="heart"
-
-				value={`${formatInteger(profile.population)} hab.`}
-			/>
-			<KeyFigure
-				label="Densité"
-				hint={
-					profile.areaKm2 === undefined
-						? undefined
-						: `Superficie : ${formatArea(profile.areaKm2)}`
-				}
-				icon="grid"
-
-				value={
-					profile.density === undefined
-						? undefined
-						: `${formatInteger(profile.density)} hab./km²`
-				}
-			/>
-			<KeyFigure
-				label="Prix médian d'une maison"
-				hint={
-					profile.realEstate === undefined
-						? undefined
-						: `Ventes ${profile.realEstate.year}`
-				}
-				icon="star"
-
-				value={housePrice === undefined ? undefined : `${formatEuros(housePrice)} / m²`}
+				value={formatOptional(burglary?.ratePerThousand, (rate) => {
+					return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 1 000`;
+				})}
 			/>
 			<KeyFigure
 				label="Prix médian d'un terrain"
@@ -411,22 +383,6 @@ const KeyFigures = ({ profile }: { profile: CityProfileOutput }) => {
 				icon="calendar"
 
 				value={formatOptional(profile.localTaxes?.developedLandRate, formatPercent)}
-			/>
-			<KeyFigure
-				label="Niveau de vie médian"
-				hint="Revenu disponible médian par unité de consommation"
-				icon="sparkle"
-
-				value={formatOptional(profile.income?.medianLivingStandard, (value) => {
-					return `${formatEuros(value)} / an`;
-				})}
-			/>
-			<KeyFigure
-				label="Taux de chômage"
-				hint="Part des actifs de 15 à 64 ans"
-				icon="assign"
-
-				value={formatOptional(profile.employment?.unemploymentRate, formatPercent)}
 			/>
 		</Grid>
 	);
@@ -458,7 +414,10 @@ const getBurglaryHint = (profile: CityProfileOutput) => {
 		comparisonText = ` ; ${direction} à la médiane des ${formatInteger(comparison.peerCount)} communes couvertes (${comparison.median.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} pour 1 000)`;
 	}
 
-	return `${rate.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} pour 1 000 logements en ${profile.crime?.year}${comparisonText}. Un taux inférieur indique moins de faits enregistrés.`;
+	const countText =
+		burglary?.count === undefined ? "" : ` ${formatInteger(burglary.count)} faits enregistrés.`;
+
+	return `Pour 1 000 logements en ${profile.crime?.year}${comparisonText}.${countText} Un taux inférieur indique moins de faits enregistrés.`;
 };
 
 const LocalTaxes = ({ localTaxes }: { localTaxes: LocalTaxesOutput }) => {
