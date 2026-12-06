@@ -23,6 +23,72 @@ import type {
  * Demonstration data: orders of magnitude close to reality, not official figures. They feed the
  * offline build (`DATA_SOURCE=fake`) and the default state of the fake adapters.
  */
+const DEMO_COMPARISON_CITIES = [
+	{
+		name: "Versailles",
+		area: 26.2,
+		burglary: 4.5,
+		code: "78646",
+		population: 85_000,
+		postalCode: "78000",
+		tax: 38,
+	},
+	{
+		name: "Poissy",
+		area: 13.3,
+		burglary: 5.2,
+		code: "78498",
+		population: 38_000,
+		postalCode: "78300",
+		tax: 41,
+	},
+	{
+		name: "Rambouillet",
+		area: 35.2,
+		burglary: 3.1,
+		code: "78517",
+		population: 27_000,
+		postalCode: "78120",
+		tax: 39,
+	},
+	{
+		name: "Sartrouville",
+		area: 8.5,
+		burglary: 5.5,
+		code: "78586",
+		population: 52_000,
+		postalCode: "78500",
+		tax: 36,
+	},
+	{
+		name: "Saint-Germain-en-Laye",
+		area: 48.3,
+		burglary: 4,
+		code: "78551",
+		population: 45_000,
+		postalCode: "78100",
+		tax: 33,
+	},
+	{
+		name: "Montigny-le-Bretonneux",
+		area: 11.5,
+		burglary: 3.5,
+		code: "78423",
+		population: 33_000,
+		postalCode: "78180",
+		tax: 35,
+	},
+	{
+		name: "Mantes-la-Jolie",
+		area: 9.4,
+		burglary: 6,
+		code: "78361",
+		population: 45_000,
+		postalCode: "78200",
+		tax: 43,
+	},
+] as const;
+
 export const SAMPLE_CITIES: readonly City[] = [
 	{
 		name: "Nantes",
@@ -54,6 +120,21 @@ export const SAMPLE_CITIES: readonly City[] = [
 		postalCodes: ["56000"],
 		region: { name: "Bretagne", code: "53" },
 	},
+	...DEMO_COMPARISON_CITIES.map((city): City => {
+		return {
+			name: city.name,
+			areaKm2: city.area,
+			code: city.code,
+			department: { name: "Yvelines", code: "78" },
+			intercommunality:
+				city.code === "78646"
+					? { name: "Versailles Grand Parc", code: "200033181" }
+					: undefined,
+			population: city.population,
+			postalCodes: [city.postalCode],
+			region: { name: "Île-de-France", code: "11" },
+		};
+	}),
 ];
 
 export const SAMPLE_TRANSPORT: Readonly<Record<string, Transport>> = {
@@ -62,9 +143,33 @@ export const SAMPLE_TRANSPORT: Readonly<Record<string, Transport>> = {
 		planned: undefined,
 		source: "sncf",
 	},
+	"78646": {
+		lines: [
+			{ name: "C", mode: "RER", stations: ["Versailles Château Rive Gauche"] },
+			{ name: "L", mode: "Train", stations: ["Versailles Rive Droite"] },
+		],
+		planned: [{ name: "Projet de liaison", station: "Versailles", status: "À l'étude" }],
+		source: "ile-de-france-mobilites",
+	},
 };
 
 export const SAMPLE_LOCAL_TAX_RATES: Readonly<Record<string, LocalTaxRates>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city) => {
+			return [
+				city.code,
+				{
+					developedLand: city.tax,
+					developedLandCity: city.tax - 3,
+					developedLandIntercommunality: 2,
+					secondaryHousing: 25,
+					undevelopedLand: 45,
+					wasteCollection: 7,
+					year: 2024,
+				} satisfies LocalTaxRates,
+			];
+		}),
+	),
 	"44109": {
 		developedLand: 46.9,
 		developedLandCity: 44.5,
@@ -98,6 +203,7 @@ export const SAMPLE_INCOME_STATISTICS: Readonly<Record<string, IncomeStatistics>
 	"44109": { medianLivingStandard: 23_500, povertyRate: 17, year: 2021 },
 	"56260": { medianLivingStandard: 22_900, povertyRate: 13.5, year: 2021 },
 	"74010": { medianLivingStandard: 28_700, povertyRate: 10.2, year: 2021 },
+	"78646": { medianLivingStandard: 30_000, povertyRate: 9, year: 2021 },
 };
 
 export const SAMPLE_EDUCATION_STATISTICS: Readonly<Record<string, EducationStatistics>> = {
@@ -122,12 +228,20 @@ export const SAMPLE_EDUCATION_STATISTICS: Readonly<Record<string, EducationStati
 		secondary: 25_000,
 		year: 2021,
 	},
+	"78646": {
+		baccalaureate: 12_000,
+		higherEducation: 34_000,
+		noDiploma: 8000,
+		secondary: 10_000,
+		year: 2021,
+	},
 };
 
 export const SAMPLE_EMPLOYMENT_STATISTICS: Readonly<Record<string, EmploymentStatistics>> = {
 	"44109": { activePopulation: 165_000, unemployedPopulation: 20_000, year: 2021 },
 	"56260": { activePopulation: 25_000, unemployedPopulation: 2900, year: 2021 },
 	"74010": { activePopulation: 68_000, unemployedPopulation: 5600, year: 2021 },
+	"78646": { activePopulation: 42_000, unemployedPopulation: 3000, year: 2021 },
 };
 
 export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices>> = {
@@ -144,6 +258,11 @@ export const SAMPLE_REAL_ESTATE_PRICES: Readonly<Record<string, RealEstatePrices
 	"74010": {
 		apartments: { medianPricePerSquareMeter: 5600, salesCount: 1700 },
 		houses: { medianPricePerSquareMeter: 6400, salesCount: 250 },
+		year: 2023,
+	},
+	"78646": {
+		apartments: { medianPricePerSquareMeter: 7200, salesCount: 950 },
+		houses: { medianPricePerSquareMeter: 8500, salesCount: 120 },
 		year: 2023,
 	},
 };
@@ -173,9 +292,32 @@ export const SAMPLE_NATURAL_RISKS: Readonly<Record<string, NaturalRisks>> = {
 		radonPotential: 2,
 		seismicZone: 4,
 	},
+	"78646": {
+		clayShrinkSwellExposure: "medium",
+		hazards: ["Inondation", "Mouvement de terrain"],
+		naturalDisasterCount: 2,
+		naturalDisasterEvents: [
+			{ date: "2021-06-18", hazard: "Inondation et coulée de boue" },
+			{ date: "2018-05-30", hazard: "Mouvement de terrain" },
+		],
+		radonPotential: 1,
+		seismicZone: 1,
+	},
 };
 
 export const SAMPLE_SCHOOL_OFFER: Readonly<Record<string, SchoolOffer>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city) => {
+			return [
+				city.code,
+				{
+					highSchools: Math.round(city.population / 10_000),
+					middleSchools: Math.round(city.population / 9000),
+					primarySchools: Math.round(city.population / 3000),
+				} satisfies SchoolOffer,
+			];
+		}),
+	),
 	"44109": { highSchools: 30, middleSchools: 35, primarySchools: 140 },
 	"56260": { highSchools: 8, middleSchools: 7, primarySchools: 25 },
 	"74010": { highSchools: 12, middleSchools: 12, primarySchools: 55 },
@@ -200,32 +342,69 @@ export const SAMPLE_LAND_SALES: Readonly<Record<string, LandSales>> = {
 		],
 		toYear: 2025,
 	},
+	"78646": {
+		fromYear: 2023,
+		sales: [
+			{ area: 400, price: 280_000 },
+			{ area: 500, price: 360_000 },
+			{ area: 600, price: 450_000 },
+		],
+		toYear: 2025,
+	},
 };
 
 export const SAMPLE_DEVELOPMENT_TAX: Readonly<Record<string, DevelopmentTax>> = {
 	"44109": { baseRate: 5, maxSectorRate: 20, year: 2026 },
 	"56260": { baseRate: 4, maxSectorRate: undefined, year: 2022 },
+	"78646": { baseRate: 5, maxSectorRate: 10, year: 2026 },
 };
 
 export const SAMPLE_PLANNING_DOCUMENTS: Readonly<Record<string, PlanningDocument>> = {
 	"44109": { approvalDate: "2026-05-18", kind: "PLUi" },
 	"56260": { approvalDate: "2024-02-02", kind: "PLU" },
 	"74010": { approvalDate: "2026-03-26", kind: "PLUi" },
+	"78646": { approvalDate: "2024-01-15", kind: "PLU" },
 };
 
 export const SAMPLE_HOUSING_ZONES: Readonly<Record<string, HousingZone>> = {
 	"44109": "A",
 	"56260": "B1",
 	"74010": "A",
+	"78646": "A",
 };
 
 export const SAMPLE_BROADBAND_COVERAGE: Readonly<Record<string, BroadbandCoverage>> = {
 	"44109": { date: "2026-06-30", fibreEligiblePremises: 225_000, premises: 231_000 },
 	"56260": { date: "2026-06-30", fibreEligiblePremises: 37_000, premises: 38_500 },
 	"74010": { date: "2026-06-30", fibreEligiblePremises: 86_000, premises: 92_000 },
+	"78646": { date: "2026-06-30", fibreEligiblePremises: 40_000, premises: 42_000 },
 };
 
 export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city) => {
+			return [
+				city.code,
+				{
+					facilityCounts: {
+						bakery: Math.round(city.population / 1800),
+						childcare: Math.round(city.population / 2500),
+						dentist: Math.round(city.population / 1200),
+						gendarmerie: 1,
+						generalPractitioner: Math.round(city.population / 1000),
+						hospital: 2,
+						pharmacy: Math.round(city.population / 3000),
+						police: 1,
+						postOffice: Math.round(city.population / 15_000),
+						supermarket: Math.round(city.population / 5000),
+						swimmingPool: 2,
+						trainStation: city.code === "78646" ? 3 : 1,
+					},
+					year: 2025,
+				} satisfies LocalServices,
+			];
+		}),
+	),
 	"44109": {
 		facilityCounts: {
 			bakery: 190,
@@ -260,6 +439,23 @@ export const SAMPLE_LOCAL_SERVICES: Readonly<Record<string, LocalServices>> = {
 		},
 		year: 2025,
 	},
+	"74010": {
+		facilityCounts: {
+			bakery: 80,
+			childcare: 55,
+			dentist: 110,
+			gendarmerie: 1,
+			generalPractitioner: 130,
+			hospital: 3,
+			pharmacy: 45,
+			police: 2,
+			postOffice: 8,
+			supermarket: 25,
+			swimmingPool: 4,
+			trainStation: 2,
+		},
+		year: 2025,
+	},
 };
 
 export const SAMPLE_POPULATION_HISTORY: Readonly<Record<string, PopulationHistory>> = {
@@ -283,9 +479,41 @@ export const SAMPLE_POPULATION_HISTORY: Readonly<Record<string, PopulationHistor
 			[2023, 131_000],
 		]),
 	},
+	"78646": {
+		populationByYear: new Map([
+			[2012, 82_000],
+			[2017, 83_500],
+			[2022, 85_000],
+		]),
+	},
 };
 
 export const SAMPLE_CRIME_STATISTICS: Readonly<Record<string, CrimeStatistics>> = {
+	...Object.fromEntries(
+		DEMO_COMPARISON_CITIES.map((city) => {
+			return [
+				city.code,
+				{
+					offences: [
+						{
+							label: "Cambriolages de logement",
+							count:
+								city.code === "78646"
+									? 203
+									: Math.round((city.population * city.burglary) / 2000),
+							ratePerThousand: city.burglary,
+						},
+						{
+							label: "Violences physiques hors cadre familial",
+							count: Math.round(city.population * 0.003),
+							ratePerThousand: 3,
+						},
+					],
+					year: 2025,
+				} satisfies CrimeStatistics,
+			];
+		}),
+	),
 	"44109": {
 		offences: [
 			{ label: "Cambriolages de logement", count: 1227, ratePerThousand: 6.3 },
@@ -299,6 +527,10 @@ export const SAMPLE_CRIME_STATISTICS: Readonly<Record<string, CrimeStatistics>> 
 			{ label: "Cambriolages de logement", count: 160, ratePerThousand: 4.2 },
 			{ label: "Vols avec armes", count: undefined, ratePerThousand: undefined },
 		],
+		year: 2025,
+	},
+	"74010": {
+		offences: [{ label: "Cambriolages de logement", count: 260, ratePerThousand: 4 }],
 		year: 2025,
 	},
 };
@@ -332,6 +564,16 @@ export const SAMPLE_HOUSING_STOCK: Readonly<Record<string, HousingStock>> = {
 		secondaryResidences: 4500,
 		socialRented: 12_000,
 		vacantDwellings: 4500,
+		year: 2022,
+	},
+	"78646": {
+		dwellings: 45_000,
+		houses: 8000,
+		mainResidences: 40_000,
+		ownerOccupied: 20_000,
+		secondaryResidences: 2000,
+		socialRented: 6000,
+		vacantDwellings: 3000,
 		year: 2022,
 	},
 };

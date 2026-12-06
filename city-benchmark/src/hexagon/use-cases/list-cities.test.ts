@@ -17,8 +17,12 @@ describe("listCities with a fake directory", () => {
 			region: { name: "Pays de la Loire", code: "52" },
 		};
 
+		const samples = SAMPLE_CITIES.filter((city) => {
+			return ["44109", "56260", "74010"].includes(city.code);
+		});
+
 		const cities = await new ListCities(
-			new FakeCityDirectoryAdapter([...SAMPLE_CITIES, homonym]),
+			new FakeCityDirectoryAdapter([...samples, homonym]),
 		).listCities();
 
 		expect(

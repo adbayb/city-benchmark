@@ -62,7 +62,18 @@ describe("getCityProfiles with fake adapters", () => {
 			profiles.map((profile) => {
 				return profile.name;
 			}),
-		).toStrictEqual(["Annecy", "Nantes", "Vannes"]);
+		).toStrictEqual([
+			"Annecy",
+			"Mantes-la-Jolie",
+			"Montigny-le-Bretonneux",
+			"Nantes",
+			"Poissy",
+			"Rambouillet",
+			"Saint-Germain-en-Laye",
+			"Sartrouville",
+			"Vannes",
+			"Versailles",
+		]);
 	});
 
 	test("should estimate the property tax bill on half of the reference rental value", async () => {

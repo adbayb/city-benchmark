@@ -16,10 +16,46 @@ const getNantes = (profiles: readonly CityProfileOutput[]) => {
 	return profile;
 };
 
+const getVersailles = (profiles: readonly CityProfileOutput[]) => {
+	const profile = profiles.find((city) => {
+		return city.code === "78646";
+	});
+
+	if (profile === undefined) {
+		throw new Error("Missing Versailles sample");
+	}
+
+	return profile;
+};
+
 describe(CityPage, () => {
 	afterEach(() => {
 		vi.unstubAllEnvs();
 		vi.resetModules();
+	});
+
+	test("should showcase a complete city page using demo data", async () => {
+		vi.stubEnv("DATA_SOURCE", "fake");
+
+		const { getCityProfiles } = await import("../../startup/astro");
+		const profile = getVersailles(await getCityProfiles());
+
+		const html = renderToStaticMarkup(
+			<CityPage
+				baseUrl="/"
+				isDemoData
+				profile={profile}
+			/>,
+		);
+
+		expect(profile.benchmark.score).toBeTypeOf("number");
+		expect(profile.benchmark.burglaryComparison?.peerCount).toBe(10);
+		expect(profile.benchmark.taxComparison?.peerCount).toBe(10);
+		expect(html).toContain("Score de la commune");
+		expect(html).toContain("Comprendre le calcul du score");
+		expect(html).toContain("Projets de stations");
+		expect(html).toContain("Voir les événements reconnus");
+		expect(html).not.toContain("Donnée indisponible");
 	});
 
 	test("should link to the selected commune's residents' reviews", async () => {
