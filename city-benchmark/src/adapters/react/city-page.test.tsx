@@ -54,7 +54,8 @@ describe(CityPage, () => {
 		expect(html).toContain("Score de la commune");
 		expect(html).toContain("Comprendre le calcul du score");
 		expect(html).toContain("Projets de stations");
-		expect(html).toContain("Voir les événements reconnus");
+		expect(html).toContain("Phénomène reconnu");
+		expect(html).not.toContain("Voir les événements reconnus");
 		expect(html).not.toContain("Donnée indisponible");
 	});
 
