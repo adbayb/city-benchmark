@@ -72,25 +72,25 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: Download previous snapshot
               run: |
-                  mkdir -p city-benchmark/snapshot
+                  mkdir -p ma-future-commune/snapshot
                   tag=$(gh release list --limit 1000 --exclude-drafts --json tagName,isPrerelease --jq '[.[] | select(.isPrerelease and (.tagName | startswith("data-snapshot-")))][0].tagName // ""')
                   if [ -n "$tag" ]; then
-                    gh release download "$tag" --pattern cities.json --dir city-benchmark/snapshot
-                    mv city-benchmark/snapshot/cities.json city-benchmark/snapshot/previous.json
+                    gh release download "$tag" --pattern cities.json --dir ma-future-commune/snapshot
+                    mv ma-future-commune/snapshot/cities.json ma-future-commune/snapshot/previous.json
                   fi
             - name: Ingest public data
               run: |
-                  if [ -f city-benchmark/snapshot/previous.json ]; then
-                    pnpm --filter city-benchmark ingest snapshot/cities.json snapshot/previous.json
+                  if [ -f ma-future-commune/snapshot/previous.json ]; then
+                    pnpm --filter ma-future-commune ingest snapshot/cities.json snapshot/previous.json
                   else
-                    pnpm --filter city-benchmark ingest snapshot/cities.json
+                    pnpm --filter ma-future-commune ingest snapshot/cities.json
                   fi
             - name: Verify the snapshot builds within the GitHub Pages limit
               env:
                   DATA_SOURCE: snapshot
               run: |
                   pnpm build
-                  size=$(find city-benchmark/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
+                  size=$(find ma-future-commune/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
                   if [ "$size" -gt 1000000000 ]; then
                     echo "The generated site exceeds the GitHub Pages 1 GB limit." >&2
                     exit 1
@@ -99,7 +99,7 @@ jobs:
               id: publish
               run: |
                   tag="data-snapshot-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-                  gh release create "$tag" city-benchmark/snapshot/cities.json --target "$GITHUB_SHA" --draft --prerelease --title "Données $tag" --notes "Instantané des données publiques."
+                  gh release create "$tag" ma-future-commune/snapshot/cities.json --target "$GITHUB_SHA" --draft --prerelease --title "Données $tag" --notes "Instantané des données publiques."
                   gh release edit "$tag" --draft=false
                   echo "tag=$tag" >> "$GITHUB_OUTPUT"
     deploy:
@@ -141,13 +141,13 @@ jobs:
                     echo "No published snapshot exists; run the workflow manually to create one." >&2
                     exit 1
                   fi
-                  mkdir -p city-benchmark/snapshot
-                  gh release download "$tag" --pattern cities.json --dir city-benchmark/snapshot
+                  mkdir -p ma-future-commune/snapshot
+                  gh release download "$tag" --pattern cities.json --dir ma-future-commune/snapshot
             - name: Build the website from the snapshot
               run: pnpm build
             - name: Check GitHub Pages size limit
               run: |
-                  size=$(find city-benchmark/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
+                  size=$(find ma-future-commune/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
                   if [ "$size" -gt 1000000000 ]; then
                     echo "The generated site exceeds the GitHub Pages 1 GB limit." >&2
                     exit 1
@@ -155,7 +155,7 @@ jobs:
             - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
             - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
               with:
-                  path: city-benchmark/dist
+                  path: ma-future-commune/dist
             - name: Deploy to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

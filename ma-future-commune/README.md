@@ -1,6 +1,6 @@
 <br>
 <div align="center">
-    <img src="https://raw.githubusercontent.com/adbayb/ma-future-commune/main/city-benchmark/public/favicon.svg" alt="Logo Ma future commune" width="96" height="96">
+    <img src="https://raw.githubusercontent.com/adbayb/ma-future-commune/main/ma-future-commune/public/favicon.svg" alt="Logo Ma future commune" width="96" height="96">
     <h1>Ma future commune</h1>
     <strong>Un site statique pour comparer les communes françaises et choisir où vivre</strong>
 </div>
@@ -47,22 +47,22 @@ pnpm build
 2️⃣ Pour produire un instantané national à partir des API publiques, puis construire le site à partir de ce fichier :
 
 ```bash
-pnpm --filter city-benchmark ingest snapshot/cities.json
+pnpm --filter ma-future-commune ingest snapshot/cities.json
 DATA_SOURCE=snapshot pnpm build
 ```
 
-L'ingestion peut être longue et exige un accès réseau. Elle effectue encore de nombreuses requêtes par commune : sa fiabilité et son temps d'exécution à l'échelle nationale ne sont pas établis. Le job GitHub est limité à 360 minutes. En cas d'échec d'une source ou de validation, l'ingestion ne remplace pas l'instantané existant. Pour comparer la couverture avec un export précédent, passer son chemin en deuxième argument : `pnpm --filter city-benchmark ingest snapshot/cities.json snapshot/previous.json`.
+L'ingestion peut être longue et exige un accès réseau. Elle effectue encore de nombreuses requêtes par commune : sa fiabilité et son temps d'exécution à l'échelle nationale ne sont pas établis. Le job GitHub est limité à 360 minutes. En cas d'échec d'une source ou de validation, l'ingestion ne remplace pas l'instantané existant. Pour comparer la couverture avec un export précédent, passer son chemin en deuxième argument : `pnpm --filter ma-future-commune ingest snapshot/cities.json snapshot/previous.json`.
 
-3️⃣ Prévisualiser le site généré dans `city-benchmark/dist` :
+3️⃣ Prévisualiser le site généré dans `ma-future-commune/dist` :
 
 ```bash
 pnpm start
 ```
 
-| Variable        | Valeurs              | Défaut                 | Rôle                                                            |
-| --------------- | -------------------- | ---------------------- | --------------------------------------------------------------- |
-| `DATA_SOURCE`   | `snapshot` \| `fake` | `fake`                 | Utiliser un instantané ou les données de démonstration locales. |
-| `SNAPSHOT_FILE` | chemin de fichier    | `snapshot/cities.json` | Chemin de l'instantané, relatif au répertoire `city-benchmark`. |
+| Variable        | Valeurs              | Défaut                 | Rôle                                                               |
+| --------------- | -------------------- | ---------------------- | ------------------------------------------------------------------ |
+| `DATA_SOURCE`   | `snapshot` \| `fake` | `fake`                 | Utiliser un instantané ou les données de démonstration locales.    |
+| `SNAPSHOT_FILE` | chemin de fichier    | `snapshot/cities.json` | Chemin de l'instantané, relatif au répertoire `ma-future-commune`. |
 
 ### Publication sur GitHub Pages
 

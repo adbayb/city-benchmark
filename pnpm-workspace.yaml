@@ -1,6 +1,6 @@
 packages:
     - "tools/*"
-    - "city-benchmark"
+    - "ma-future-commune"
 saveExact: true
 verifyDepsBeforeRun: "warn"
 update:

@@ -1,8 +1,8 @@
 {
-	"name": "city-benchmark",
+	"name": "ma-future-commune",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Ma future commune : un site statique pour comparer les communes françaises et choisir où vivre",
+	"description": "Ma future commune : comparer les communes françaises et choisir où vivre",
 	"homepage": "https://adbayb.github.io/ma-future-commune/",
 	"bugs": "https://github.com/adbayb/ma-future-commune/issues",
 	"license": "MIT",
@@ -10,7 +10,7 @@
 	"repository": {
 		"type": "git",
 		"url": "git@github.com:adbayb/ma-future-commune.git",
-		"directory": "city-benchmark"
+		"directory": "ma-future-commune"
 	},
 	"type": "module",
 	"scripts": {
