@@ -50,7 +50,7 @@ export const HomePage = ({ children, baseUrl, cities, isDemoData }: HomePageProp
 					gap={4}
 				>
 					<Typography variant="subTitle">Ce que vous y trouverez</Typography>
-					<Grid minColumnWidth="14rem">
+					<Grid minColumnWidth="12rem">
 						{TOPICS.map((topic) => {
 							return (
 								<Card
