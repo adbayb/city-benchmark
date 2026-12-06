@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { createJsonClient, HttpError } from "../http";
 import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
 import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
@@ -16,6 +17,130 @@ const education = (code: string, value: number, sex = "_T") => {
 };
 
 describe("melodi pagination", () => {
+	test("should exclude unrecognized communes and retain other results", async () => {
+		const income = observation("44109", "2021", { FILOSOFI_MEASURE: "MED_SL" }, 23_500);
+
+		const getJson = createJsonClient({
+			fetcher: vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(
+					new Response("Aucun territoire trouvé pour COM-98611-2026", { status: 400 }),
+				)
+				.mockResolvedValueOnce(
+					new Response("Aucun territoire trouvé pour COM-98612-2026", { status: 400 }),
+				)
+				.mockResolvedValueOnce(
+					Response.json({
+						observations: [income],
+					}),
+				),
+		});
+
+		const result = await new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes([
+			"98611",
+			"44109",
+			"98612",
+		]);
+
+		expect(result.get("44109")?.medianLivingStandard).toBe(23_500);
+		expect(result.has("98611")).toBe(false);
+		expect(result.has("98612")).toBe(false);
+	});
+
+	test("should return no observations when all requested communes are unrecognized", async () => {
+		const getJson = createJsonClient({
+			fetcher: vi
+				.fn<typeof fetch>()
+				.mockResolvedValue(
+					new Response("Aucun territoire trouvé pour COM-98611-2026", { status: 400 }),
+				),
+		});
+
+		await expect(
+			fetchMelodiObservations(getJson, {
+				cityCodes: ["98611"],
+				dataset: "DS_FILOSOFI_CC",
+				filters: {},
+				keyDimension: "FILOSOFI_MEASURE",
+			}),
+		).resolves.toStrictEqual([]);
+	});
+
+	test("should restart pagination after excluding a commune without duplicating earlier pages", async () => {
+		const firstPage = {
+			observations: [observation("44109", "2020", { FILOSOFI_MEASURE: "MED_SL" }, 22_000)],
+			paging: { next: "?page=2" },
+		};
+
+		const error = new HttpError(
+			"https://api.insee.fr/melodi/data/test?page=2",
+			400,
+			new Response("Aucun territoire trouvé pour COM-98611-2026", { status: 400 }),
+		);
+
+		const getJson = vi
+			.fn()
+			.mockResolvedValueOnce(firstPage)
+			.mockRejectedValueOnce(error)
+			.mockResolvedValueOnce(firstPage)
+			.mockResolvedValueOnce({
+				observations: [
+					observation("44109", "2021", { FILOSOFI_MEASURE: "MED_SL" }, 23_500),
+				],
+			});
+
+		const result = await fetchMelodiObservations(getJson, {
+			cityCodes: ["44109", "98611"],
+			dataset: "DS_FILOSOFI_CC",
+			filters: {},
+			keyDimension: "FILOSOFI_MEASURE",
+		});
+
+		expect(
+			result.map(({ year }) => {
+				return year;
+			}),
+		).toStrictEqual([2020, 2021]);
+
+		expect(getJson.mock.calls[2]?.[0]).toBe(
+			"https://api.insee.fr/melodi/data/DS_FILOSOFI_CC?GEO=COM-44109",
+		);
+	});
+
+	test("should not query the entire dataset when no communes are requested", async () => {
+		const getJson = vi.fn();
+
+		await expect(
+			fetchMelodiObservations(getJson, {
+				cityCodes: [],
+				dataset: "DS_FILOSOFI_CC",
+				filters: {},
+				keyDimension: "FILOSOFI_MEASURE",
+			}),
+		).resolves.toStrictEqual([]);
+
+		expect(getJson).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		"Aucun territoire trouvé pour COM-99999-2026",
+		"Aucun territoire trouvé pour COM-98611-2026; invalid filter",
+		"Invalid request",
+	])("should reject an unrelated error: %s", async (message) => {
+		const response = new Response(message, { status: 400 });
+		const error = new HttpError("https://api.insee.fr/melodi/data/test", 400, response);
+		const getJson = vi.fn().mockRejectedValue(error);
+
+		await expect(
+			fetchMelodiObservations(getJson, {
+				cityCodes: ["98611", "44109"],
+				dataset: "DS_FILOSOFI_CC",
+				filters: {},
+				keyDimension: "FILOSOFI_MEASURE",
+			}),
+		).rejects.toBe(error);
+	});
+
 	test("should reject a malformed successful response", async () => {
 		await expect(
 			fetchMelodiObservations(vi.fn().mockResolvedValue({}), {

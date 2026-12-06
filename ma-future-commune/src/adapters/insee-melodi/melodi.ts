@@ -1,5 +1,5 @@
 import type { GetJson } from "../http";
-import { toNumber, toRecord, toText } from "../http";
+import { HttpError, toNumber, toRecord, toText } from "../http";
 
 const MELODI_URL = "https://api.insee.fr/melodi/data/";
 const MAX_PAGES = 50;
@@ -29,6 +29,7 @@ export type MelodiQuery = {
 
 // GEO looks like `2025-COM-44109`: the prefix is the geography vintage.
 const CITY_GEO_PATTERN = /COM-(?<code>\w+)$/u;
+const MISSING_CITY_PATTERN = /^Aucun territoire trouvé pour COM-(?<code>[0-9A-Z]{5})-\d{4}\s*$/u;
 
 /**
  * Query the INSEE Melodi API (no key required) and keep, per commune, the values of the latest
@@ -83,13 +84,41 @@ export const fetchLatestMelodiValues = async (
 };
 
 /**
- * Query the INSEE Melodi API and keep every period, e.g. to build a time series.
+ * Query the INSEE Melodi API and keep every period, e.g. to build a time series. Communes
+ * explicitly rejected as unknown are logged and omitted; other failures reject the query.
  *
  * @param getJson - The INSEE Melodi HTTP client.
  * @param query - The dataset, communes, and dimension filters to query.
  * @returns The observations with a value, across all pages.
  */
 export const fetchMelodiObservations = async (getJson: GetJson, query: MelodiQuery) => {
+	let { cityCodes } = query;
+
+	while (cityCodes.length > 0) {
+		try {
+			return await fetchMelodiPages(getJson, { ...query, cityCodes });
+		} catch (error) {
+			const missingCityCode =
+				error instanceof HttpError && error.status === 400 && error.response !== undefined
+					? MISSING_CITY_PATTERN.exec(await error.response.text())?.groups?.code
+					: undefined;
+
+			if (missingCityCode === undefined || !cityCodes.includes(missingCityCode)) {
+				throw error;
+			}
+
+			console.warn(`INSEE Melodi (${query.dataset}): commune ${missingCityCode} unavailable`);
+
+			cityCodes = cityCodes.filter((cityCode) => {
+				return cityCode !== missingCityCode;
+			});
+		}
+	}
+
+	return [];
+};
+
+const fetchMelodiPages = async (getJson: GetJson, query: MelodiQuery) => {
 	const parameters = new URLSearchParams();
 
 	for (const cityCode of query.cityCodes) {
