@@ -617,40 +617,36 @@ const NaturalRisks = ({ naturalRisks }: { naturalRisks: NaturalRisksOutput }) =>
 						<Badge variant={clay.variant}>{`Aléa ${clay.label}`}</Badge>
 					</FigureCard>
 				)}
-				<KeyFigure
-					label="Catastrophes naturelles"
-					hint={`Reconnaissances CatNat recensées depuis la création du régime en 1982${naturalRisks.naturalDisasterEvents?.at(-1) === undefined ? "" : ` ; premier événement recensé ici : ${naturalRisks.naturalDisasterEvents.at(-1)?.date}`}. Un nombre élevé traduit davantage de reconnaissances passées ; plusieurs peuvent concerner un même événement. Ce n'est pas un risque par parcelle.`}
-					icon="alertOctagon"
-
-					value={formatOptional(naturalRisks.naturalDisasterCount, formatInteger)}
-				/>
 			</Grid>
+			<KeyFigure
+				label="Catastrophes naturelles"
+				hint={`Reconnaissances CatNat recensées depuis la création du régime en 1982${naturalRisks.naturalDisasterEvents?.at(-1) === undefined ? "" : ` ; premier événement recensé ici : ${naturalRisks.naturalDisasterEvents.at(-1)?.date}`}. Un nombre élevé traduit davantage de reconnaissances passées ; plusieurs peuvent concerner un même événement. Ce n'est pas un risque par parcelle.`}
+				icon="alertOctagon"
+				value={formatOptional(naturalRisks.naturalDisasterCount, formatInteger)}
+			/>
 			{naturalRisks.naturalDisasterEvents !== undefined &&
 				naturalRisks.naturalDisasterEvents.length > 0 && (
-					<details>
-						<summary>Voir les événements reconnus</summary>
-						<Table
-							columns={[
-								{
-									key: "date",
-									label: "Début de l'événement",
-									render: (row) => {
-										return row.date;
-									},
+					<Table
+						columns={[
+							{
+								key: "date",
+								label: "Début de l'événement",
+								render: (row) => {
+									return row.date;
 								},
-								{
-									key: "hazard",
-									label: "Phénomène reconnu",
-									render: (row) => {
-										return row.hazard;
-									},
+							},
+							{
+								key: "hazard",
+								label: "Phénomène reconnu",
+								render: (row) => {
+									return row.hazard;
 								},
-							]}
-							rows={naturalRisks.naturalDisasterEvents.map((event) => {
-								return { date: event.date, hazard: event.hazard };
-							})}
-						/>
-					</details>
+							},
+						]}
+						rows={naturalRisks.naturalDisasterEvents.map((event) => {
+							return { date: event.date, hazard: event.hazard };
+						})}
+					/>
 				)}
 			<Card label="Risques recensés">
 				{naturalRisks.hazards.length === 0 ? (
