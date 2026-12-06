@@ -1,11 +1,10 @@
-import type {
-	ClayShrinkSwellExposure,
-	NaturalDisasterEvent,
-	NaturalRisks,
-	NaturalRisksPort,
-} from "../../hexagon";
+import type { NaturalRisks, NaturalRisksPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
+
+type ClayShrinkSwellExposure = NonNullable<NaturalRisks["clayShrinkSwellExposure"]>;
+
+type NaturalDisasterEvent = NonNullable<NaturalRisks["naturalDisasterEvents"]>[number];
 
 const API_URL = "https://georisques.gouv.fr/api/v1";
 
@@ -76,12 +75,21 @@ export class GeorisquesNaturalRisksAdapter implements NaturalRisksPort {
 const toDisasterEvents = async (
 	firstPage: Record<string, unknown>,
 	fetchPage: (page: number) => Promise<Record<string, unknown>>,
-): Promise<readonly NaturalDisasterEvent[] | undefined> => {
+): Promise<readonly NaturalDisasterEvent[]> => {
 	const count = toNumber(firstPage.results);
 	const totalPages = toNumber(firstPage.total_pages);
 
-	if (count === undefined || totalPages === undefined || totalPages > 100) {
-		return undefined;
+	if (
+		count === undefined ||
+		totalPages === undefined ||
+		!Number.isInteger(count) ||
+		!Number.isInteger(totalPages) ||
+		count < 0 ||
+		totalPages < 0 ||
+		totalPages > 100 ||
+		!Array.isArray(firstPage.data)
+	) {
+		throw new Error("Géorisques : pagination des arrêtés CatNat invalide");
 	}
 
 	const rows = [...toArray(firstPage.data)];
@@ -105,7 +113,7 @@ const toDisasterEvents = async (
 	});
 
 	if (events.length !== count) {
-		return undefined;
+		throw new Error("Géorisques : détail des arrêtés CatNat invalide");
 	}
 
 	return events.toSorted((left, right) => {

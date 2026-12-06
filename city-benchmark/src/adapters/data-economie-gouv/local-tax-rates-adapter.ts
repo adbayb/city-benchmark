@@ -30,10 +30,6 @@ export class DataEconomieGouvLocalTaxRatesAdapter implements LocalTaxRatesPort {
 		const year = await this.findLatestYear();
 		const { getJson } = this;
 
-		if (year === undefined) {
-			return new Map<string, LocalTaxRates>();
-		}
-
 		return lookupInBatches({
 			batchSize: BATCH_SIZE,
 			cityCodes,
@@ -58,14 +54,17 @@ export class DataEconomieGouvLocalTaxRatesAdapter implements LocalTaxRatesPort {
 			);
 
 			const year = toRecord(toArray(response.results)[0]).exercice;
+			const value = typeof year === "number" ? String(year) : toText(year);
 
-			return typeof year === "number" ? String(year) : toText(year);
+			if (value === undefined) {
+				throw new Error("Latest fiscal year not found");
+			}
+
+			return value;
 		} catch (error) {
-			console.warn(
-				`[data.economie.gouv.fr] Latest fiscal year unavailable: ${String(error)}`,
-			);
-
-			return undefined;
+			throw new Error("[data.economie.gouv.fr] Latest fiscal year unavailable", {
+				cause: error,
+			});
 		}
 	}
 }

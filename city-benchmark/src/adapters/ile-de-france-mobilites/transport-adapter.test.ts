@@ -59,9 +59,7 @@ describe("ileDeFranceMobilitesTransport", () => {
 		expect(result.has("44109")).toBe(false);
 	});
 
-	test("should retain current lines if the planned-station source fails", async () => {
-		vi.spyOn(console, "warn").mockReturnValue(undefined);
-
+	test("should reject when the planned-station source fails", async () => {
 		const getTransportJson = vi
 			.fn()
 			.mockResolvedValueOnce([])
@@ -69,15 +67,11 @@ describe("ileDeFranceMobilitesTransport", () => {
 
 		const getGeoJson = vi.fn();
 
-		const result = await new IleDeFranceMobilitesTransportAdapter({
-			getGeoJson,
-			getTransportJson,
-		}).findByCityCodes(["78490"]);
-
-		expect(result.get("78490")).toStrictEqual({
-			lines: [],
-			planned: undefined,
-			source: "ile-de-france-mobilites",
-		});
+		await expect(
+			new IleDeFranceMobilitesTransportAdapter({
+				getGeoJson,
+				getTransportJson,
+			}).findByCityCodes(["78490"]),
+		).rejects.toThrow("[Île-de-France Mobilités (transports)]");
 	});
 });

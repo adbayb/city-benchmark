@@ -1,6 +1,8 @@
-import type { PropertyMarket, RealEstatePrices, RealEstatePricesPort } from "../../hexagon";
+import type { RealEstatePrices, RealEstatePricesPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord } from "../http";
+
+type PropertyMarket = NonNullable<RealEstatePrices["houses"]>;
 
 const PRICES_URL = "https://apidf-preprod.cerema.fr/indicateurs/dv3f/prix/annuel/";
 

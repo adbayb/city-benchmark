@@ -1,5 +1,5 @@
 import { Box, Link, Stack, Typography } from "@adbayb/design-system";
-import type { CitySummaryOutput, TerritoryOutput } from "../../hexagon";
+import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, getCityHref, getDepartmentAnchor } from "./format";
 import { PageLayout } from "./page-layout";
 
@@ -7,15 +7,26 @@ type CitiesPageProps = {
 	baseUrl: string;
 	cities: readonly CitySummaryOutput[];
 	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
 };
 
-export const CitiesPage = ({ baseUrl, cities, isDemoData }: CitiesPageProps) => {
+type CitySummaryOutput = Awaited<ReturnType<ListCitiesPort["listCities"]>>[number];
+
+type TerritoryOutput = CitySummaryOutput["department"];
+
+export const CitiesPage = ({
+	baseUrl,
+	cities,
+	isDemoData,
+	snapshotExportedAt,
+}: CitiesPageProps) => {
 	const departments = groupByDepartment(cities);
 
 	return (
 		<PageLayout
 			baseUrl={baseUrl}
 			isDemoData={isDemoData}
+			snapshotExportedAt={snapshotExportedAt}
 		>
 			<Stack
 				alignItems="stretch"

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { GeoApiGouvCityDirectoryAdapter } from "./city-directory-adapter";
 
 describe("geoApiGouvCityDirectory with a stubbed API", () => {
-	test("should map communes above the population threshold or in an included region and fetch them once", async () => {
+	test("should map communes of all sizes and fetch them once", async () => {
 		let callCount = 0;
 
 		const communes = [
@@ -39,11 +39,7 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 			return communes;
 		};
 
-		const directory = new GeoApiGouvCityDirectoryAdapter({
-			getJson,
-			includedRegionCodes: ["11"],
-			minPopulation: 20_000,
-		});
+		const directory = new GeoApiGouvCityDirectoryAdapter({ getJson });
 
 		await directory.findAll();
 
@@ -57,6 +53,16 @@ describe("geoApiGouvCityDirectory with a stubbed API", () => {
 				population: 323_000,
 				postalCodes: ["44000", "44100"],
 				region: { name: "Pays de la Loire", code: "52" },
+			},
+			{
+				name: "Abbaretz",
+				areaKm2: undefined,
+				code: "44001",
+				department: { name: "Loire-Atlantique", code: "44" },
+				intercommunality: undefined,
+				population: 2000,
+				postalCodes: [],
+				region: undefined,
 			},
 			{
 				name: "Ablis",

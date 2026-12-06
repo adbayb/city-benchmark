@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { InseeMelodiEducationStatisticsAdapter } from "./education-statistics-adapter";
 import { InseeMelodiHousingStockAdapter } from "./housing-stock-adapter";
 import { InseeMelodiIncomeStatisticsAdapter } from "./income-statistics-adapter";
+import { fetchMelodiObservations } from "./melodi";
 
 const observation = (geo: string, year: string, dimensions: object, value: null | number) => {
 	return {
@@ -13,6 +14,37 @@ const observation = (geo: string, year: string, dimensions: object, value: null 
 const education = (code: string, value: number, sex = "_T") => {
 	return observation("44109", "2021", { EDUC: code, SEX: sex }, value);
 };
+
+describe("melodi pagination", () => {
+	test("should reject a malformed successful response", async () => {
+		await expect(
+			fetchMelodiObservations(vi.fn().mockResolvedValue({}), {
+				cityCodes: ["44109"],
+				dataset: "DS_FILOSOFI_CC",
+				filters: {},
+				keyDimension: "FILOSOFI_MEASURE",
+			}),
+		).rejects.toThrow("invalid observations");
+	});
+
+	test("should reject incomplete results when pagination exceeds its limit", async () => {
+		const getJson = vi.fn().mockResolvedValue({
+			observations: [],
+			paging: { next: "?page=next" },
+		});
+
+		await expect(
+			fetchMelodiObservations(getJson, {
+				cityCodes: ["44109"],
+				dataset: "DS_FILOSOFI_CC",
+				filters: {},
+				keyDimension: "FILOSOFI_MEASURE",
+			}),
+		).rejects.toThrow("pagination exceeds 50 pages");
+
+		expect(getJson).toHaveBeenCalledTimes(50);
+	});
+});
 
 describe("inseeMelodiIncomeStatistics with a stubbed API", () => {
 	test("should keep the latest period and follow paging", async () => {
@@ -48,16 +80,12 @@ describe("inseeMelodiIncomeStatistics with a stubbed API", () => {
 		});
 	});
 
-	test("should skip a failing batch without throwing", async () => {
-		vi.spyOn(console, "warn").mockReturnValue(undefined);
-
+	test("should reject a failing batch", async () => {
 		const getJson = vi.fn().mockRejectedValue(new Error("HTTP 503"));
 
-		const result = await new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes([
-			"44109",
-		]);
-
-		expect(result.size).toBe(0);
+		await expect(
+			new InseeMelodiIncomeStatisticsAdapter(getJson).findByCityCodes(["44109"]),
+		).rejects.toThrow("[INSEE Melodi (Filosofi)] Failed 44109");
 	});
 });
 

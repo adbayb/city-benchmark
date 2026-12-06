@@ -1,6 +1,8 @@
-import type { PlanningDocument, PlanningDocumentKind, PlanningDocumentPort } from "../../hexagon";
+import type { PlanningDocument, PlanningDocumentPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toRecord, toText } from "../http";
+
+type PlanningDocumentKind = PlanningDocument["kind"];
 
 const GPU_URL = "https://www.geoportail-urbanisme.gouv.fr/api/document";
 const GEO_API_URL = "https://geo.api.gouv.fr/communes";

@@ -1,7 +1,13 @@
 ---
 import Layout from "../layout.astro";
 import { NotFoundPage } from "../../react/not-found-page";
-import { isDemoData } from "../../../startup/astro";
+
+type Props = {
+	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
+};
+
+const { isDemoData, snapshotExportedAt } = Astro.props;
 ---
 
 <Layout
@@ -11,5 +17,6 @@ import { isDemoData } from "../../../startup/astro";
 	<NotFoundPage
 		baseUrl={import.meta.env.BASE_URL}
 		isDemoData={isDemoData}
+		snapshotExportedAt={snapshotExportedAt}
 	/>
 </Layout>

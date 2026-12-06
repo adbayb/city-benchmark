@@ -1,5 +1,5 @@
 import type { GetJson } from "../http";
-import { toArray, toNumber, toRecord, toText } from "../http";
+import { toNumber, toRecord, toText } from "../http";
 
 const MELODI_URL = "https://api.insee.fr/melodi/data/";
 const MAX_PAGES = 50;
@@ -108,7 +108,11 @@ export const fetchMelodiObservations = async (getJson: GetJson, query: MelodiQue
 	for (let page = 0; url !== undefined && page < MAX_PAGES; page += 1) {
 		const response = toRecord(await getJson(url));
 
-		for (const item of toArray(response.observations)) {
+		if (!Array.isArray(response.observations)) {
+			throw new TypeError(`INSEE Melodi: invalid observations for ${query.dataset}`);
+		}
+
+		for (const item of response.observations) {
 			const observation = toObservation(toRecord(item), query.keyDimension);
 
 			if (observation !== undefined) {
@@ -123,6 +127,10 @@ export const fetchMelodiObservations = async (getJson: GetJson, query: MelodiQue
 			next === undefined || paging.isLast === true
 				? undefined
 				: new URL(next, MELODI_URL).toString();
+	}
+
+	if (url !== undefined) {
+		throw new Error(`INSEE Melodi: pagination exceeds ${MAX_PAGES} pages for ${query.dataset}`);
 	}
 
 	return observations;

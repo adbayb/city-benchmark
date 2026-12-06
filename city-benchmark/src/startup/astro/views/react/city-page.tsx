@@ -12,14 +12,7 @@ import {
 	Typography,
 } from "@adbayb/design-system";
 import type { BadgeProps } from "@adbayb/design-system";
-import type {
-	CityProfileOutput,
-	ClayShrinkSwellExposure,
-	EducationOutput,
-	LocalTaxesOutput,
-	NaturalRisksOutput,
-	RealEstateOutput,
-} from "../../hexagon";
+import type { GetCityProfilesPort } from "../../../../hexagon";
 import { Building, PopulationAndHousing, Safety, Services } from "./building-sections";
 import { DataSection, FigureCard, KeyFigure, UNAVAILABLE_LABEL } from "./data-display";
 import { DATA_SOURCES } from "./data-sources";
@@ -39,15 +32,31 @@ type CityPageProps = {
 	baseUrl: string;
 	isDemoData: boolean;
 	profile: CityProfileOutput;
+	snapshotExportedAt?: string | undefined;
 };
 
-export const CityPage = ({ baseUrl, isDemoData, profile }: CityPageProps) => {
+type CityProfileOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
+
+type ClayShrinkSwellExposure = NonNullable<
+	NonNullable<CityProfileOutput["naturalRisks"]>["clayShrinkSwellExposure"]
+>;
+
+type EducationOutput = NonNullable<CityProfileOutput["education"]>;
+
+type LocalTaxesOutput = NonNullable<CityProfileOutput["localTaxes"]>;
+
+type NaturalRisksOutput = NonNullable<CityProfileOutput["naturalRisks"]>;
+
+type RealEstateOutput = NonNullable<CityProfileOutput["realEstate"]>;
+
+export const CityPage = ({ baseUrl, isDemoData, profile, snapshotExportedAt }: CityPageProps) => {
 	const available = getSectionAvailability(profile);
 
 	return (
 		<PageLayout
 			baseUrl={baseUrl}
 			isDemoData={isDemoData}
+			snapshotExportedAt={snapshotExportedAt}
 		>
 			<Stack
 				alignItems="stretch"

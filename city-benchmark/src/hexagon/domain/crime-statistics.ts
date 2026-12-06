@@ -4,7 +4,7 @@ export type CrimeStatistics = {
 	readonly year: number;
 };
 
-export type RecordedOffence = {
+type RecordedOffence = {
 	readonly label: string;
 	/** `undefined` when the figure is not published to protect small counts. */
 	readonly count: number | undefined;

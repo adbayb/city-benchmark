@@ -10,7 +10,7 @@ export type City = {
 	readonly region: Territory | undefined;
 };
 
-export type Territory = {
+type Territory = {
 	readonly name: string;
 	readonly code: string;
 };

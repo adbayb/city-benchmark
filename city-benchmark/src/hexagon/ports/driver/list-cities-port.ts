@@ -1,4 +1,8 @@
-export type CitySummaryOutput = {
+export type ListCitiesPort = {
+	listCities: () => Promise<ListCitiesOutput>;
+};
+
+type CitySummaryOutput = {
 	name: string;
 	code: string;
 	department: TerritoryOutput;
@@ -9,13 +13,9 @@ export type CitySummaryOutput = {
 };
 
 /** Covered communes sorted by name. */
-export type ListCitiesOutput = readonly CitySummaryOutput[];
+type ListCitiesOutput = readonly CitySummaryOutput[];
 
-export type ListCitiesPort = {
-	listCities: () => Promise<ListCitiesOutput>;
-};
-
-export type TerritoryOutput = {
+type TerritoryOutput = {
 	name: string;
 	code: string;
 };

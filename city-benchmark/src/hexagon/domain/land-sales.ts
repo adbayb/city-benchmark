@@ -1,15 +1,15 @@
-/** A sale of building land recorded in the land registry transfers (DVF). */
-export type LandSale = {
-	/** Plot area, in square meters. */
-	readonly area: number;
-	/** Sale price, in euros. */
-	readonly price: number;
-};
-
 export type LandSales = {
 	readonly fromYear: number;
 	readonly sales: readonly LandSale[];
 	readonly toYear: number;
+};
+
+/** A sale of building land recorded in the land registry transfers (DVF). */
+type LandSale = {
+	/** Plot area, in square meters. */
+	readonly area: number;
+	/** Sale price, in euros. */
+	readonly price: number;
 };
 
 /*

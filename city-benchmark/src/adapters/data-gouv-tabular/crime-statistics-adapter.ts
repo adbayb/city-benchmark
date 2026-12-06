@@ -1,7 +1,9 @@
-import type { CrimeStatistics, CrimeStatisticsPort, RecordedOffence } from "../../hexagon";
+import type { CrimeStatistics, CrimeStatisticsPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toNumber, toText } from "../http";
-import { fetchTabularRows, findColumn } from "./tabular";
+import { fetchTabularFirstRow, fetchTabularRows, findColumn } from "./tabular";
+
+type RecordedOffence = CrimeStatistics["offences"][number];
 
 // "Base statistique communale de la délinquance enregistrée" (SSMSI), one row per offence and year.
 const RESOURCE_ID = "44ef4323-1097-48d5-8719-3c544b55d294";
@@ -20,7 +22,7 @@ export class DataGouvCrimeStatisticsAdapter implements CrimeStatisticsPort {
 	public async findByCityCodes(cityCodes: readonly string[]) {
 		const { getJson } = this;
 
-		const [latestRow] = await fetchTabularRows(getJson, RESOURCE_ID, {
+		const latestRow = await fetchTabularFirstRow(getJson, RESOURCE_ID, {
 			annee__sort: "desc",
 			page_size: "1",
 		});
@@ -31,9 +33,7 @@ export class DataGouvCrimeStatisticsAdapter implements CrimeStatisticsPort {
 			latestRow === undefined ? undefined : findColumn(latestRow, CITY_CODE_PREFIX);
 
 		if (year === undefined || cityCodeColumn === undefined) {
-			console.warn("[SSMSI (délinquance)] Skipped: latest year not found");
-
-			return new Map<string, CrimeStatistics>();
+			throw new Error("[SSMSI (délinquance)] Latest year or city column not found");
 		}
 
 		return lookupInBatches({

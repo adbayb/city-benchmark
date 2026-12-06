@@ -5,13 +5,15 @@ import { PageLayout } from "./page-layout";
 type NotFoundPageProps = {
 	baseUrl: string;
 	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
 };
 
-export const NotFoundPage = ({ baseUrl, isDemoData }: NotFoundPageProps) => {
+export const NotFoundPage = ({ baseUrl, isDemoData, snapshotExportedAt }: NotFoundPageProps) => {
 	return (
 		<PageLayout
 			baseUrl={baseUrl}
 			isDemoData={isDemoData}
+			snapshotExportedAt={snapshotExportedAt}
 		>
 			<Stack
 				alignItems="stretch"
@@ -19,8 +21,7 @@ export const NotFoundPage = ({ baseUrl, isDemoData }: NotFoundPageProps) => {
 			>
 				<Typography variant="title">Page introuvable</Typography>
 				<Typography variant="body">
-					Cette commune n’est peut-être pas couverte : seules les communes les plus
-					peuplées disposent d’une fiche.
+					Cette page n’existe pas ou la commune recherchée n’est pas disponible.
 				</Typography>
 				<Link
 					hasTrailingIcon

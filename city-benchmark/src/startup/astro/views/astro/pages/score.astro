@@ -2,17 +2,22 @@
 import { Link, Stack, Typography } from "@adbayb/design-system";
 import Layout from "../layout.astro";
 import { PageLayout as SiteLayout } from "../../react/page-layout";
-import { isDemoData } from "../../../startup/astro";
+
+type Props = {
+	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
+};
+
+const { isDemoData, snapshotExportedAt } = Astro.props;
 ---
 
 <Layout title="Calcul du score | Ma future commune" description="Méthode et limites du score comparatif des communes.">
-	<SiteLayout baseUrl={import.meta.env.BASE_URL} isDemoData={isDemoData}>
+	<SiteLayout baseUrl={import.meta.env.BASE_URL} isDemoData={isDemoData} snapshotExportedAt={snapshotExportedAt}>
 		<Stack alignItems="stretch" gap={4}>
 			<Typography variant="title">Comment est calculé le score ?</Typography>
 			<Typography variant="body">
 				Le score est un indice relatif sur 100, calculé à la génération du site. Il compare
-				uniquement les communes couvertes : toutes celles d’Île-de-France et les communes
-				d’au moins 20 000 habitants ailleurs. Ce n’est ni une moyenne nationale ni une
+				uniquement les communes couvertes. Ce n’est ni une moyenne nationale ni une
 				évaluation officielle de la qualité de vie.
 			</Typography>
 			<Typography variant="body">

@@ -1,6 +1,8 @@
-import type { City, CityDirectoryPort, Territory } from "../../hexagon";
+import type { City, CityDirectoryPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { toArray, toNumber, toRecord, toText } from "../http";
+
+type Territory = City["department"];
 
 const COMMUNES_URL =
 	"https://geo.api.gouv.fr/communes?fields=nom,code,codesPostaux,population,surface,departement,region,epci&format=json";
@@ -9,10 +11,6 @@ const HECTARES_PER_KM2 = 100;
 
 type GeoApiGouvCityDirectoryOptions = {
 	getJson: GetJson;
-	/** Regions (INSEE codes) whose communes are all covered, whatever their population. */
-	includedRegionCodes: readonly string[];
-	/** Communes below this population are not covered, to keep the build size reasonable. */
-	minPopulation: number;
 };
 
 /** Communes from the API Découpage administratif (geo.api.gouv.fr), fetched once per build. */
@@ -32,21 +30,13 @@ export class GeoApiGouvCityDirectoryAdapter implements CityDirectoryPort {
 	}
 
 	private async fetchCities() {
-		const { getJson, includedRegionCodes, minPopulation } = this.options;
+		const { getJson } = this.options;
 		const communes = toArray(await getJson(COMMUNES_URL));
 
 		return communes.flatMap((commune) => {
 			const city = toCity(toRecord(commune));
 
-			if (city === undefined) {
-				return [];
-			}
-
-			const isCovered =
-				city.population >= minPopulation ||
-				(city.region !== undefined && includedRegionCodes.includes(city.region.code));
-
-			return isCovered ? [city] : [];
+			return city === undefined ? [] : [city];
 		});
 	}
 }

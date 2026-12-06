@@ -1,7 +1,9 @@
-import type { FacilityKind, LocalServices, LocalServicesPort } from "../../hexagon";
+import type { LocalServices, LocalServicesPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches } from "../http";
 import { fetchLatestMelodiValues } from "./melodi";
+
+type FacilityKind = keyof LocalServices["facilityCounts"];
 
 /** Facility types of the BPE nomenclature counted for each kind. */
 const FACILITY_TYPES: Readonly<Record<FacilityKind, readonly string[]>> = {

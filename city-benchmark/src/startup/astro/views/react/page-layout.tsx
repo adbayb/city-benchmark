@@ -6,9 +6,15 @@ type PageLayoutProps = {
 	children: ReactNode;
 	baseUrl: string;
 	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
 };
 
-export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) => {
+export const PageLayout = ({
+	children,
+	baseUrl,
+	isDemoData,
+	snapshotExportedAt,
+}: PageLayoutProps) => {
 	return (
 		<Box
 			marginHorizontal="auto"
@@ -102,6 +108,16 @@ export const PageLayout = ({ children, baseUrl, isDemoData }: PageLayoutProps) =
 							Les montants affichés sont indicatifs et ne remplacent pas un avis
 							d’imposition ni une étude de sol.
 						</Typography>
+						{snapshotExportedAt !== undefined && (
+							<Typography variant="caption">
+								{`Données exportées le ${new Intl.DateTimeFormat("fr-FR", {
+									dateStyle: "long",
+									timeZone: "UTC",
+								}).format(
+									new Date(snapshotExportedAt),
+								)}. Les années de référence varient selon les sources.`}
+							</Typography>
+						)}
 					</Stack>
 				</Box>
 			</Stack>

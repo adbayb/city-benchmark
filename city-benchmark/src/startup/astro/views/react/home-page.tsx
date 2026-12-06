@@ -1,8 +1,10 @@
 import { Card, Grid, Link, Stack, Typography } from "@adbayb/design-system";
 import type { ReactNode } from "react";
-import type { CitySummaryOutput } from "../../hexagon";
+import type { ListCitiesPort } from "../../../../hexagon";
 import { formatInteger, toHref } from "./format";
 import { PageLayout } from "./page-layout";
+
+type CitySummaryOutput = Awaited<ReturnType<ListCitiesPort["listCities"]>>[number];
 
 export const SEARCH_FORM_ID = "recherche-commune";
 export const SEARCH_INPUT_NAME = "commune";
@@ -12,6 +14,7 @@ type HomePageProps = {
 	baseUrl: string;
 	cities: readonly CitySummaryOutput[];
 	isDemoData: boolean;
+	snapshotExportedAt?: string | undefined;
 };
 
 const TOPICS = [
@@ -22,11 +25,18 @@ const TOPICS = [
 	{ label: "Risques", text: "Sismicité, radon, inondations et catastrophes naturelles." },
 ] as const;
 
-export const HomePage = ({ children, baseUrl, cities, isDemoData }: HomePageProps) => {
+export const HomePage = ({
+	children,
+	baseUrl,
+	cities,
+	isDemoData,
+	snapshotExportedAt,
+}: HomePageProps) => {
 	return (
 		<PageLayout
 			baseUrl={baseUrl}
 			isDemoData={isDemoData}
+			snapshotExportedAt={snapshotExportedAt}
 		>
 			<Stack
 				alignItems="stretch"

@@ -1,5 +1,5 @@
 import { Stack, Table, Typography } from "@adbayb/design-system";
-import type { Transport } from "../../hexagon";
+import type { Transport } from "../../../../hexagon";
 import { DataSection, UNAVAILABLE_LABEL } from "./data-display";
 
 const CURRENT_SOURCE = "https://data.iledefrance-mobilites.fr/explore/dataset/arrets-lignes/";

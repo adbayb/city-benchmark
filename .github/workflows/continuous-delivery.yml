@@ -5,7 +5,7 @@ on:
         branches:
             - main
     schedule:
-        # Monthly redeploy to refresh the public data.
+        # Monthly snapshot refresh.
         - cron: "0 3 1 * *"
     workflow_dispatch:
 
@@ -50,9 +50,62 @@ jobs:
                   pnpm release:snapshot
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    deploy:
-        timeout-minutes: 90
+    refresh-snapshot:
+        if: github.event_name != 'push'
+        timeout-minutes: 360
         needs: integrate
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        outputs:
+            tag: ${{ steps.publish.outputs.tag }}
+        env:
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  cache: pnpm
+                  node-version-file: "package.json"
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Download previous snapshot
+              run: |
+                  mkdir -p city-benchmark/snapshot
+                  tag=$(gh release list --limit 1000 --exclude-drafts --json tagName,isPrerelease --jq '[.[] | select(.isPrerelease and (.tagName | startswith("data-snapshot-")))][0].tagName // ""')
+                  if [ -n "$tag" ]; then
+                    gh release download "$tag" --pattern cities.json --dir city-benchmark/snapshot
+                    mv city-benchmark/snapshot/cities.json city-benchmark/snapshot/previous.json
+                  fi
+            - name: Ingest public data
+              run: |
+                  if [ -f city-benchmark/snapshot/previous.json ]; then
+                    pnpm --filter city-benchmark ingest snapshot/cities.json snapshot/previous.json
+                  else
+                    pnpm --filter city-benchmark ingest snapshot/cities.json
+                  fi
+            - name: Verify the snapshot builds within the GitHub Pages limit
+              env:
+                  DATA_SOURCE: snapshot
+              run: |
+                  pnpm build
+                  size=$(find city-benchmark/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
+                  if [ "$size" -gt 1000000000 ]; then
+                    echo "The generated site exceeds the GitHub Pages 1 GB limit." >&2
+                    exit 1
+                  fi
+            - name: Publish versioned snapshot
+              id: publish
+              run: |
+                  tag="data-snapshot-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+                  gh release create "$tag" city-benchmark/snapshot/cities.json --target "$GITHUB_SHA" --draft --prerelease --title "Données $tag" --notes "Instantané des données publiques."
+                  gh release edit "$tag" --draft=false
+                  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+    deploy:
+        if: always() && needs.integrate.result == 'success' && (needs.refresh-snapshot.result == 'success' || needs.refresh-snapshot.result == 'skipped')
+        timeout-minutes: 90
+        needs: [integrate, refresh-snapshot]
         runs-on: ubuntu-latest
         concurrency:
             group: github-pages
@@ -65,7 +118,8 @@ jobs:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         env:
-            DATA_SOURCE: real
+            DATA_SOURCE: snapshot
+            GH_TOKEN: ${{ github.token }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -75,8 +129,29 @@ jobs:
                   node-version-file: "package.json"
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
-            - name: Build the website from the public APIs
+            - name: Download validated snapshot
+              env:
+                  REFRESHED_TAG: ${{ needs.refresh-snapshot.outputs.tag }}
+              run: |
+                  tag="$REFRESHED_TAG"
+                  if [ -z "$tag" ]; then
+                    tag=$(gh release list --limit 1000 --exclude-drafts --json tagName,isPrerelease --jq '[.[] | select(.isPrerelease and (.tagName | startswith("data-snapshot-")))][0].tagName // ""')
+                  fi
+                  if [ -z "$tag" ]; then
+                    echo "No published snapshot exists; run the workflow manually to create one." >&2
+                    exit 1
+                  fi
+                  mkdir -p city-benchmark/snapshot
+                  gh release download "$tag" --pattern cities.json --dir city-benchmark/snapshot
+            - name: Build the website from the snapshot
               run: pnpm build
+            - name: Check GitHub Pages size limit
+              run: |
+                  size=$(find city-benchmark/dist -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
+                  if [ "$size" -gt 1000000000 ]; then
+                    echo "The generated site exceeds the GitHub Pages 1 GB limit." >&2
+                    exit 1
+                  fi
             - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
             - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
               with:

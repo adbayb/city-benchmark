@@ -1,6 +1,10 @@
-import type { PlannedTransport, Transport, TransportLine, TransportPort } from "../../hexagon";
+import type { Transport, TransportPort } from "../../hexagon";
 import type { GetJson } from "../http";
 import { lookupInBatches, toArray, toNumber, toRecord, toText } from "../http";
+
+type PlannedTransport = NonNullable<Transport["planned"]>[number];
+
+type TransportLine = Transport["lines"][number];
 
 const API = "https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets";
 const CURRENT_URL = `${API}/arrets-lignes/exports/json?where=${encodeURIComponent('mode in ("LocalTrain","RapidTransit","Metro","Tramway","regionalRail")')}`;
@@ -49,7 +53,7 @@ export class IleDeFranceMobilitesTransportAdapter implements TransportPort {
 						code,
 						{
 							lines: currentByCity.get(code) ?? [],
-							planned: planned?.get(code) ?? (planned === undefined ? undefined : []),
+							planned: planned.get(code) ?? [],
 							source: "ile-de-france-mobilites",
 						},
 					] as const;
@@ -116,7 +120,7 @@ const groupCurrent = (rows: readonly unknown[]) => {
 const fetchPlanned = async (
 	getTransportJson: GetJson,
 	getGeoJson: GetJson,
-): Promise<Map<string, PlannedTransport[]> | undefined> => {
+): Promise<Map<string, PlannedTransport[]>> => {
 	try {
 		const response = await getTransportJson(PLANNED_URL);
 
@@ -186,8 +190,6 @@ const fetchPlanned = async (
 
 		return byCity;
 	} catch (error) {
-		console.warn("[Île-de-France Mobilités] Projets indisponibles :", error);
-
-		return undefined;
+		throw new Error("[Île-de-France Mobilités] Projets indisponibles", { cause: error });
 	}
 };

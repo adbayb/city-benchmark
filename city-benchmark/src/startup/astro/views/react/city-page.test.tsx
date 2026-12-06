@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import type { CityProfileOutput } from "../../hexagon";
+import type { GetCityProfilesPort } from "../../../../hexagon";
 import { CityPage } from "./city-page";
 import { DATA_SOURCES } from "./data-sources";
+
+type CityProfileOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
 
 const getNantes = (profiles: readonly CityProfileOutput[]) => {
 	const profile = profiles.find((city) => {
@@ -37,7 +39,7 @@ describe(CityPage, () => {
 	test("should showcase a complete city page using demo data", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getVersailles(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -62,7 +64,7 @@ describe(CityPage, () => {
 	test("should link to the selected commune's residents' reviews", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profiles = await getCityProfiles();
 		const profile = getNantes(profiles);
 
@@ -84,7 +86,7 @@ describe(CityPage, () => {
 	test("should display decorative icons beside city section headings", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -119,7 +121,7 @@ describe(CityPage, () => {
 	test("should keep four priority figures in the overview and retain population details", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -166,7 +168,7 @@ describe(CityPage, () => {
 	test("should hide the score link when the score is unavailable", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -184,7 +186,7 @@ describe(CityPage, () => {
 	test("should highlight the burglary rate and retain the recorded count as context", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -217,7 +219,7 @@ describe(CityPage, () => {
 		async ({ expected, rate }) => {
 			vi.stubEnv("DATA_SOURCE", "fake");
 
-			const { getCityProfiles } = await import("../../startup/astro");
+			const { getCityProfiles } = await import("../../index");
 			const profile = getNantes(await getCityProfiles());
 
 			const html = renderToStaticMarkup(
@@ -249,7 +251,7 @@ describe(CityPage, () => {
 	test("should display section sources separately from figures and tables", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -289,7 +291,7 @@ describe(CityPage, () => {
 	test("should retain the source when a section has no data", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -309,7 +311,7 @@ describe(CityPage, () => {
 	test("should hide missing figures while retaining zero values", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -336,7 +338,7 @@ describe(CityPage, () => {
 	test("should show an unavailable message when a section has no displayable figures", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(
@@ -370,7 +372,7 @@ describe(CityPage, () => {
 	test("should omit unavailable risk cards without hiding a zero event count", async () => {
 		vi.stubEnv("DATA_SOURCE", "fake");
 
-		const { getCityProfiles } = await import("../../startup/astro");
+		const { getCityProfiles } = await import("../../index");
 		const profile = getNantes(await getCityProfiles());
 
 		const html = renderToStaticMarkup(

@@ -42,26 +42,15 @@ describe(SncfTransportAdapter, () => {
 		expect(result.has("74010")).toBe(false);
 	});
 
-	test("should report an incomplete archive as unavailable", async () => {
-		const warn = vi.spyOn(console, "warn").mockImplementation(() => {
-			/* Empty */
+	test("should reject an incomplete archive", async () => {
+		const archive = zipSync({ "stops.txt": strToU8("stop_id\n") });
+
+		const adapter = new SncfTransportAdapter({
+			getBytes: vi.fn().mockResolvedValue(archive),
+			getJson: vi.fn().mockResolvedValue([]),
+			today: "2026-12-05",
 		});
 
-		try {
-			const archive = zipSync({ "stops.txt": strToU8("stop_id\n") });
-
-			const adapter = new SncfTransportAdapter({
-				getBytes: vi.fn().mockResolvedValue(archive),
-				getJson: vi.fn().mockResolvedValue([]),
-				today: "2026-12-05",
-			});
-
-			const result = await adapter.findByCityCodes(["44109"]);
-
-			expect(result.size).toBe(0);
-			expect(warn).toHaveBeenCalledWith(expect.stringContaining("[SNCF (transports)]"));
-		} finally {
-			warn.mockRestore();
-		}
+		await expect(adapter.findByCityCodes(["44109"])).rejects.toThrow("[SNCF (transports)]");
 	});
 });

@@ -1,0 +1,25 @@
+---
+import type { GetCityProfilesPort } from "../../../../../hexagon";
+import Layout from "../layout.astro";
+import { CityPage } from "../../react/city-page";
+
+type Props = {
+	isDemoData: boolean;
+	profile: Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
+	snapshotExportedAt?: string | undefined;
+};
+
+const { isDemoData, profile, snapshotExportedAt } = Astro.props;
+---
+
+<Layout
+	description={`Taxe foncière, prix immobiliers, revenus, éducation, écoles et risques à ${profile.name} (${profile.department.code}).`}
+	title={`${profile.name} (${profile.department.code}) | Ma future commune`}
+>
+	<CityPage
+		baseUrl={import.meta.env.BASE_URL}
+		isDemoData={isDemoData}
+		profile={profile}
+		snapshotExportedAt={snapshotExportedAt}
+	/>
+</Layout>

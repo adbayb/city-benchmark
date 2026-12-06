@@ -3,9 +3,9 @@
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
-			"cache": true,
+			"cache": false,
 			"outputs": ["dist/**"],
-			"env": ["DATA_SOURCE", "INCLUDED_REGIONS", "MIN_POPULATION"]
+			"env": ["DATA_SOURCE", "SNAPSHOT_FILE"]
 		},
 		"start": {
 			"dependsOn": ["build"],

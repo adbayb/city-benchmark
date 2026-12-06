@@ -39,49 +39,14 @@ import { InseeMelodiIncomeStatisticsAdapter } from "../adapters/insee-melodi/inc
 import { InseeMelodiLocalServicesAdapter } from "../adapters/insee-melodi/local-services-adapter";
 import { InseeMelodiPopulationHistoryAdapter } from "../adapters/insee-melodi/population-history-adapter";
 import { SncfTransportAdapter } from "../adapters/sncf/transport-adapter";
-import { GetCityProfiles, ListCities } from "../hexagon";
-import type {
-	GetCityProfilesDependencies,
-	GetCityProfilesOutput,
-	ListCitiesOutput,
-} from "../hexagon";
+import type { GetCityProfiles } from "../hexagon";
 
-/**
- * Composition root of the static site build: `DATA_SOURCE=fake` (default) uses in-memory samples,
- * while `real` queries the public APIs.
- */
-const DATA_SOURCE = process.env.DATA_SOURCE ?? "fake";
+type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];
 
-if (DATA_SOURCE !== "fake" && DATA_SOURCE !== "real") {
-	throw new Error("DATA_SOURCE must be 'fake' or 'real'");
-}
-
-const DEFAULT_MIN_POPULATION = 20_000;
-const DEFAULT_INCLUDED_REGION_CODES = "11";
 // Building-land sales are scarce: three years of transfers give more reliable medians.
 const LAND_SALES_YEAR_COUNT = 3;
 
-const readMinPopulation = () => {
-	const value = Number(process.env.MIN_POPULATION);
-
-	return Number.isInteger(value) && value >= 0 ? value : DEFAULT_MIN_POPULATION;
-};
-
-/**
- * Regions whose communes are all covered: comma-separated INSEE codes, Île-de-France by default.
- *
- * @returns The region codes.
- */
-const readIncludedRegionCodes = () => {
-	return (process.env.INCLUDED_REGIONS ?? DEFAULT_INCLUDED_REGION_CODES)
-		.split(",")
-		.map((code) => {
-			return code.trim();
-		})
-		.filter(Boolean);
-};
-
-const createFakeDependencies = (): GetCityProfilesDependencies => {
+export const createFakeAdapters = (): GetCityProfilesDependencies => {
 	return {
 		broadbandCoverage: new FakeCityDataLookupAdapter(SAMPLE_BROADBAND_COVERAGE),
 		cityDirectory: new FakeCityDirectoryAdapter(),
@@ -104,7 +69,7 @@ const createFakeDependencies = (): GetCityProfilesDependencies => {
 	};
 };
 
-const createRealDependencies = (): GetCityProfilesDependencies => {
+export const createRealAdapters = (): GetCityProfilesDependencies => {
 	// One client per host, sized to each API's documented or observed rate limit.
 	const inseeMelodi = createJsonClient({ concurrency: 1, minIntervalMs: 2100 });
 	const geoApi = createJsonClient({ concurrency: 2 });
@@ -127,11 +92,7 @@ const createRealDependencies = (): GetCityProfilesDependencies => {
 		broadbandCoverage: new ArcepBroadbandCoverageAdapter(
 			createTextClient({ timeoutMs: 120_000 }),
 		),
-		cityDirectory: new GeoApiGouvCityDirectoryAdapter({
-			getJson: geoApi,
-			includedRegionCodes: readIncludedRegionCodes(),
-			minPopulation: readMinPopulation(),
-		}),
+		cityDirectory: new GeoApiGouvCityDirectoryAdapter({ getJson: geoApi }),
 		crimeStatistics: new DataGouvCrimeStatisticsAdapter(dataGouvTabular),
 		developmentTax: new DataEconomieGouvDevelopmentTaxAdapter(
 			dataEconomie,
@@ -143,14 +104,17 @@ const createRealDependencies = (): GetCityProfilesDependencies => {
 		housingZoning: new DataGouvHousingZoningAdapter(dataGouvTabular),
 		incomeStatistics: new InseeMelodiIncomeStatisticsAdapter(inseeMelodi),
 		landSales: new GeoDvfLandSalesAdapter({
-			getText: createTextClient({ concurrency: 6 }),
+			getBytes: createBytesClient({ concurrency: 2, timeoutMs: 120_000 }),
+			getText: createTextClient({ concurrency: 2 }),
 			years: Array.from({ length: LAND_SALES_YEAR_COUNT }, (_, index) => {
 				return currentYear - 1 - index;
 			}),
 		}),
 		localServices: new InseeMelodiLocalServicesAdapter(inseeMelodi),
 		localTaxRates: new DataEconomieGouvLocalTaxRatesAdapter(dataEconomie),
-		naturalRisks: new GeorisquesNaturalRisksAdapter(createJsonClient({ concurrency: 5 })),
+		naturalRisks: new GeorisquesNaturalRisksAdapter(
+			createJsonClient({ concurrency: 2, retries: 5 }),
+		),
 		planningDocument: new GeoportailUrbanismePlanningDocumentAdapter({
 			getGeoJson: geoApi,
 			getGpuJson: createJsonClient({ concurrency: 4 }),
@@ -171,26 +135,4 @@ const createRealDependencies = (): GetCityProfilesDependencies => {
 			},
 		},
 	};
-};
-
-const dependencies = DATA_SOURCE === "fake" ? createFakeDependencies() : createRealDependencies();
-const listCitiesUseCase = new ListCities(dependencies.cityDirectory);
-const getCityProfilesUseCase = new GetCityProfiles(dependencies);
-let cityProfiles: Promise<GetCityProfilesOutput> | undefined;
-
-export const isDemoData = DATA_SOURCE === "fake";
-
-export const listCities = async (): Promise<ListCitiesOutput> => {
-	return listCitiesUseCase.listCities();
-};
-
-/**
- * Memoized: every page of a build shares a single fetch of all profiles.
- *
- * @returns The profiles of every covered commune.
- */
-export const getCityProfiles = async (): Promise<GetCityProfilesOutput> => {
-	cityProfiles ??= getCityProfilesUseCase.getCityProfiles();
-
-	return cityProfiles;
 };

@@ -1,12 +1,16 @@
 import type { CityBenchmark } from "../../domain/city-score";
 import type { HousingZone } from "../../domain/housing-zoning";
-import type { FacilityKind } from "../../domain/local-services";
-import type { ClayShrinkSwellExposure, NaturalDisasterEvent } from "../../domain/natural-risks";
-import type { PlanningDocumentKind } from "../../domain/planning-document";
+import type { LocalServices } from "../../domain/local-services";
+import type { NaturalRisks } from "../../domain/natural-risks";
+import type { PlanningDocument } from "../../domain/planning-document";
 import type { Transport } from "../../domain/transport";
-import type { CitySummaryOutput, TerritoryOutput } from "./list-cities-port";
+import type { ListCitiesPort } from "./list-cities-port";
 
-export type BroadbandOutput = {
+export type GetCityProfilesPort = {
+	getCityProfiles: () => Promise<GetCityProfilesOutput>;
+};
+
+type BroadbandOutput = {
 	/** ISO date. */
 	date: string;
 	/** Percent of premises eligible to fibre. */
@@ -15,7 +19,7 @@ export type BroadbandOutput = {
 };
 
 /** Each section is `undefined` when its source has no data for the commune. */
-export type CityProfileOutput = CitySummaryOutput & {
+type CityProfileOutput = CitySummaryOutput & {
 	areaKm2: number | undefined;
 	benchmark: CityBenchmark;
 	broadband: BroadbandOutput | undefined;
@@ -41,7 +45,9 @@ export type CityProfileOutput = CitySummaryOutput & {
 	transport: Transport | undefined;
 };
 
-export type CrimeOutput = {
+type CitySummaryOutput = Awaited<ReturnType<ListCitiesPort["listCities"]>>[number];
+
+type CrimeOutput = {
 	offences: readonly {
 		label: string;
 		/** `undefined` when not published (small counts). */
@@ -53,7 +59,7 @@ export type CrimeOutput = {
 };
 
 /** Rates are in percent. */
-export type DevelopmentTaxOutput = {
+type DevelopmentTaxOutput = {
 	baseRate: number | undefined;
 	/** Communal part, in euros, for a main residence of the given floor area. */
 	estimate: undefined | { amount: number; floorArea: number };
@@ -62,7 +68,7 @@ export type DevelopmentTaxOutput = {
 };
 
 /** Shares of the population aged 15 or more out of school, in percent. */
-export type EducationOutput = {
+type EducationOutput = {
 	baccalaureateShare: number;
 	higherEducationShare: number;
 	noDiplomaShare: number;
@@ -70,21 +76,17 @@ export type EducationOutput = {
 	year: number;
 };
 
-export type EmploymentOutput = {
+type EmploymentOutput = {
 	/** Percent of the labour force aged 15 to 64. */
 	unemploymentRate: number;
 	year: number;
 };
 
 /** Profiles of every covered commune, sorted by name. */
-export type GetCityProfilesOutput = readonly CityProfileOutput[];
-
-export type GetCityProfilesPort = {
-	getCityProfiles: () => Promise<GetCityProfilesOutput>;
-};
+type GetCityProfilesOutput = readonly CityProfileOutput[];
 
 /** Shares are in percent. */
-export type HousingOutput = {
+type HousingOutput = {
 	dwellings: number;
 	houseShare: number | undefined;
 	/** Relative to main residences. */
@@ -96,7 +98,7 @@ export type HousingOutput = {
 	year: number;
 };
 
-export type IncomeOutput = {
+type IncomeOutput = {
 	/** Euros per year and consumption unit. */
 	medianLivingStandard: number | undefined;
 	/** Percent. */
@@ -105,7 +107,7 @@ export type IncomeOutput = {
 };
 
 /** Building-land sales of plots suited to a single house, over a span of years. */
-export type LandPricesOutput = {
+type LandPricesOutput = {
 	fromYear: number;
 	/** Square meters. */
 	medianPlotArea: number;
@@ -115,13 +117,13 @@ export type LandPricesOutput = {
 	toYear: number;
 };
 
-export type LocalServicesOutput = {
-	facilityCounts: Readonly<Record<FacilityKind, number>>;
+type LocalServicesOutput = {
+	facilityCounts: LocalServices["facilityCounts"];
 	year: number;
 };
 
 /** Rates are in percent. */
-export type LocalTaxesOutput = {
+type LocalTaxesOutput = {
 	/** Global TFPB rate split by local authority; `others` covers syndicates and special taxes. */
 	developedLandBreakdown: undefined | { city: number; intercommunality: number; others: number };
 	developedLandRate: number | undefined;
@@ -137,25 +139,25 @@ export type LocalTaxesOutput = {
 	year: number;
 };
 
-export type NaturalRisksOutput = {
-	clayShrinkSwellExposure: ClayShrinkSwellExposure | undefined;
+type NaturalRisksOutput = {
+	clayShrinkSwellExposure: NaturalRisks["clayShrinkSwellExposure"];
 	hazards: readonly string[];
 	naturalDisasterCount: number | undefined;
-	naturalDisasterEvents: readonly NaturalDisasterEvent[] | undefined;
+	naturalDisasterEvents: NaturalRisks["naturalDisasterEvents"];
 	/** 1 (low) to 3 (significant). */
 	radonPotential: number | undefined;
 	/** 1 (very low) to 5 (strong). */
 	seismicZone: number | undefined;
 };
 
-export type PlanningDocumentOutput = {
+type PlanningDocumentOutput = {
 	/** ISO date. */
 	approvalDate: string | undefined;
-	kind: PlanningDocumentKind;
+	kind: PlanningDocument["kind"];
 };
 
 /** Rates are in percent; the annual rate is compounded. */
-export type PopulationTrendOutput = {
+type PopulationTrendOutput = {
 	annualChangeRate: number;
 	changeRate: number;
 	fromPopulation: number;
@@ -164,20 +166,22 @@ export type PopulationTrendOutput = {
 	toYear: number;
 };
 
-export type PropertyMarketOutput = {
+type PropertyMarketOutput = {
 	/** Euros. */
 	medianPricePerSquareMeter: number;
 	salesCount: number | undefined;
 };
 
-export type RealEstateOutput = {
+type RealEstateOutput = {
 	apartments: PropertyMarketOutput | undefined;
 	houses: PropertyMarketOutput | undefined;
 	year: number;
 };
 
-export type SchoolsOutput = {
+type SchoolsOutput = {
 	highSchools: number;
 	middleSchools: number;
 	primarySchools: number;
 };
+
+type TerritoryOutput = CitySummaryOutput["department"];

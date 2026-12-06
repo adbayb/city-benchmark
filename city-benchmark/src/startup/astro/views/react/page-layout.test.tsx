@@ -1,0 +1,20 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, test } from "vitest";
+import { PageLayout } from "./page-layout";
+
+describe("page footer", () => {
+	test("should show the snapshot export date separately from source years", () => {
+		const html = renderToStaticMarkup(
+			<PageLayout
+				baseUrl="/"
+				isDemoData={false}
+				snapshotExportedAt="2026-01-02T03:04:05.000Z"
+			>
+				<p>Contenu</p>
+			</PageLayout>,
+		);
+
+		expect(html).toContain("Données exportées le 2 janvier 2026");
+		expect(html).toContain("Les années de référence varient selon les sources.");
+	});
+});

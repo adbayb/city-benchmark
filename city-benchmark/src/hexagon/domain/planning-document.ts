@@ -8,4 +8,4 @@ export type PlanningDocument = {
 	readonly kind: PlanningDocumentKind;
 };
 
-export type PlanningDocumentKind = "CC" | "PLU" | "PLUi" | "POS" | "RNU";
+type PlanningDocumentKind = "CC" | "PLU" | "PLUi" | "POS" | "RNU";

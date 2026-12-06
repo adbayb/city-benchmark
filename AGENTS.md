@@ -10,14 +10,27 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 - `ma-future-commune`: A city benchmark website.
 - Repository: `git@github.com:adbayb/ma-future-commune.git` (`adbayb/ma-future-commune`).
 - `city-benchmark/`: private Astro static site (React views, `@adbayb/design-system`, a hydrated search component and inline progressive-enhancement scripts), deployed to GitHub Pages at `https://adbayb.github.io/ma-future-commune/` by the `deploy` job of `.github/workflows/continuous-delivery.yml`. Content is in French.
-- `city-benchmark/src/`: hexagonal architecture, no slice folder. `hexagon/` (domain, driver/driven ports, use cases; no I/O) is imported by adapters/startup only through `hexagon/index.ts`; `adapters/` holds API clients (one folder per provider; shared HTTP client, batching and parsing in `http/`, imported via its `index.ts`), `fake/` samples, `react/` views, `astro/` layout and pages; `startup/astro.ts` is the composition root. Pages in `adapters/astro/pages/` stay thin driver adapters and are routed by the `adapterRoutes` integration in `city-benchmark/astro.config.ts` (no `src/pages/`): register new pages in its `ROUTES`.
-- Build data source: `DATA_SOURCE=fake` (default) uses offline samples; `real` calls the public APIs at build time and is set for the GitHub Pages deploy job. `MIN_POPULATION` (default 20000) and `INCLUDED_REGIONS` (default `11`, every Île-de-France commune) bound covered communes. All are declared in `turbo.json` `env`.
+- `city-benchmark/src/`: one hexagonal application without a slice folder; see Hexagonal architecture below.
+- Build data source: `DATA_SOURCE=fake` (default) uses offline samples; `snapshot` reads `SNAPSHOT_FILE` (default `snapshot/cities.json`, relative to `city-benchmark/`). Public APIs are called separately by `pnpm --filter city-benchmark ingest snapshot/cities.json [snapshot/previous.json]`; the national directory has no population threshold. The delivery workflow publishes validated snapshots on scheduled/manual runs and deploys from the latest snapshot. Run it manually to bootstrap the first snapshot. Builds are not cached because snapshot files are ignored.
+- Snapshot builds compact city pages for GitHub Pages: semantic HTML remains readable without JavaScript and `public/city-view.js` progressively loads the compressed full presentation. City pages must not contain scripts, which cannot be restored by that mechanism.
 - Root configs: `oxlint.config.ts` extends the `@adbayb/stack` preset (Astro override), `oxfmt.config.ts` re-exports its preset; `tsconfig.json` extends the shared preset; `turbo.json` is local. Extend, don't replace.
 - Workspace: `city-benchmark`, `tools/*` (`pnpm-workspace.yaml`, `saveExact`). Add nested `AGENTS.md` for package-specific rules; nearest wins.
 
 ## Instruction precedence
 
 `AGENTS.md` applies to its subtree; nearest wins on conflicts. Repo rules override skill defaults; each skill owns its internal precedence.
+
+## Hexagonal architecture
+
+Use the `software-design` skill's `architecture-styles.md` for general hexagonal rules; the following are repository-specific boundaries:
+
+- Keep `hexagon/` free of I/O, frameworks, adapters, and startup imports. Use cases implement driver ports and receive driven ports as dependencies; driven adapters implement those ports. Driver code calls driver ports; supporting views receive prepared data and do not each need a port.
+- `hexagon/index.ts` is the only hexagon entrypoint for adapters and startup. Export only domain entity types, port types, and use-case classes there, not output types, helper types or functions, constants, or constructor dependency types.
+- Export at most one domain entity type per entity file; keep its subordinate types private. Domain functions and helper types may be exported for use within the hexagon, but not through its barrel. Each `*-port.ts` exports only its port; keep input/output and other supporting types private. Derive needed types from port methods, entity properties, or use-case constructors instead of exporting them.
+- Put provider implementations and fake data adapters in `adapters/`, grouped by provider. Production adapters must not import startup or other adapter implementations; shared HTTP clients, batching, and parsing live in `adapters/http/` and are imported through its `index.ts`. Test composition may import startup.
+- Startup owns composition: `startup/create-adapters.ts` provides the shared fake and real adapter factories; `startup/astro/` and `startup/snapshot/` own their respective entrypoints. Each has an `index.ts` containing only re-exports; cross-entrypoint imports go through that barrel. Keep executable scripts out of barrels.
+- `startup/astro/pages/` holds Astro route entrypoints and passes data and metadata to `startup/astro/views/`; views must not import composition or startup wiring. Register routes in `city-benchmark/astro.config.ts` (`ROUTES`), not `src/pages/`. Supporting views and build helpers belong under startup, not in `adapters/` solely because they use Astro or React.
+- `startup/snapshot/` owns the shared snapshot format and ingestion; Astro accesses the format via its barrel. Snapshot builds render validated, precomputed profiles directly rather than rerunning use cases; fake builds use the wired use cases.
 
 ## Bootstrap
 
@@ -29,9 +42,9 @@ Scaffolded with `@adbayb/stack`; workflow scripts delegate to the `stack` binary
 
 Root scripts are thin wrappers; use them, not raw tools.
 
-- `pnpm build` -> `stack build`: cached turbo build of the static site to `city-benchmark/dist/**` via Astro (offline by default).
+- `pnpm build` -> `stack build`: turbo build of the static site to `city-benchmark/dist/**` via Astro (offline by default).
 - `pnpm check` -> `stack check`: build + dependency/template/format/code checks; commit checks are separate (`--filter commit` or hook).
-- `pnpm fix` -> `stack fix`: cached build, then oxlint + oxfmt autofix.
+- `pnpm fix` -> `stack fix`: build, then oxlint + oxfmt autofix.
 - `pnpm test` -> `stack test`: turbo tests, build first.
 - `pnpm start` / `pnpm watch`: turbo start/watch runs (package-defined).
 - `pnpm migrate` -> `stack migrate`: bumps `@adbayb/stack` to latest, then 3-way merges its template changes; resolve conflict markers, keep intentional local edits.

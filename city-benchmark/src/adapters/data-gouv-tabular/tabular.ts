@@ -18,21 +18,55 @@ export const fetchTabularRows = async (
 	filters: Readonly<Record<string, string>>,
 ) => {
 	const rows: Record<string, unknown>[] = [];
-
-	let url: string | undefined =
-		`${TABULAR_URL}/${resourceId}/data/?${new URLSearchParams(filters).toString()}`;
+	let url: string | undefined = getTabularUrl(resourceId, filters);
 
 	for (let page = 0; url !== undefined && page < MAX_PAGES; page += 1) {
 		const response = toRecord(await getJson(url));
 
-		for (const item of toArray(response.data)) {
+		if (!Array.isArray(response.data)) {
+			throw new TypeError(`data.gouv.fr: invalid data for ${resourceId}`);
+		}
+
+		for (const item of response.data) {
 			rows.push(toRecord(item));
 		}
 
 		url = toText(toRecord(response.links).next);
 	}
 
+	if (url !== undefined) {
+		throw new Error(`data.gouv.fr: pagination exceeds ${MAX_PAGES} pages for ${resourceId}`);
+	}
+
 	return rows;
+};
+
+/**
+ * Get only the first matching row without traversing subsequent pages.
+ *
+ * @param getJson - HTTP client.
+ * @param resourceId - Resource identifier.
+ * @param filters - API query parameters.
+ * @returns The first row, if present.
+ */
+export const fetchTabularFirstRow = async (
+	getJson: GetJson,
+	resourceId: string,
+	filters: Readonly<Record<string, string>>,
+) => {
+	const response = toRecord(await getJson(getTabularUrl(resourceId, filters)));
+
+	if (!Array.isArray(response.data)) {
+		throw new TypeError(`data.gouv.fr: invalid data for ${resourceId}`);
+	}
+
+	const [first] = toArray(response.data);
+
+	return first === undefined ? undefined : toRecord(first);
+};
+
+const getTabularUrl = (resourceId: string, filters: Readonly<Record<string, string>>) => {
+	return `${TABULAR_URL}/${resourceId}/data/?${new URLSearchParams(filters).toString()}`;
 };
 
 /**

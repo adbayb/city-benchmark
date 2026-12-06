@@ -5,11 +5,21 @@ const stubClayRisk = (clayRisk: Record<string, unknown>) => {
 	// Every endpoint gets the same body: only the risk report carries `risquesNaturels`.
 	return vi.fn().mockResolvedValue({
 		data: [],
+		results: 0,
 		risquesNaturels: { retraitGonflementArgile: clayRisk },
+		total_pages: 0,
 	});
 };
 
 describe("georisquesNaturalRisks with a stubbed API", () => {
+	test("should reject incomplete disaster pagination", async () => {
+		const getJson = vi.fn().mockResolvedValue({ data: [], results: 1, total_pages: 101 });
+
+		await expect(
+			new GeorisquesNaturalRisksAdapter(getJson).findByCityCodes(["44109"]),
+		).rejects.toThrow("[Géorisques] Failed 44109");
+	});
+
 	test("should collect and order all disaster records across pages", async () => {
 		const getJson = vi
 			.fn()

@@ -2,9 +2,8 @@ import react from "@astrojs/react";
 import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 
-const PAGES_DIRECTORY = "./src/adapters/astro/pages";
+const PAGES_DIRECTORY = "./src/startup/astro/pages";
 
-// Pages are driver adapters: they live with the other adapters instead of the default `src/pages/`.
 const ROUTES = [
 	{ entrypoint: "home.astro", pattern: "/" },
 	{ entrypoint: "cities.astro", pattern: "/villes" },

@@ -1,6 +1,6 @@
 import { compareCitiesByName, summarizeCity } from "../domain/city";
 import type { CityDirectoryPort } from "../ports/driven/city-directory-port";
-import type { ListCitiesOutput, ListCitiesPort } from "../ports/driver/list-cities-port";
+import type { ListCitiesPort } from "../ports/driver/list-cities-port";
 
 export class ListCities implements ListCitiesPort {
 	private readonly cityDirectory: CityDirectoryPort;
@@ -9,7 +9,7 @@ export class ListCities implements ListCitiesPort {
 		this.cityDirectory = cityDirectory;
 	}
 
-	public async listCities(): Promise<ListCitiesOutput> {
+	public async listCities(): ReturnType<ListCitiesPort["listCities"]> {
 		const cities = await this.cityDirectory.findAll();
 
 		return cities

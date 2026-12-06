@@ -2,13 +2,12 @@ type LookupInBatchesInput<Data> = {
 	batchSize: number;
 	cityCodes: readonly string[];
 	fetchBatch: (cityCodes: readonly string[]) => Promise<Iterable<readonly [string, Data]>>;
-	/** Source name shown in build warnings. */
+	/** Source name included in failures. */
 	source: string;
 };
 
 /**
- * Fetch per-commune data batch by batch. A failed batch is reported and skipped so that one
- * unavailable source never fails the whole build: its communes show the data as unavailable.
+ * Fetch per-commune data with bounded concurrent batches. A failed batch rejects the lookup.
  *
  * @param input - The communes, batch size, and batch fetcher.
  * @returns The data found, by commune code.
@@ -19,24 +18,43 @@ export const lookupInBatches = async <Data>(
 	const { batchSize, cityCodes, fetchBatch, source } = input;
 	const result = new Map<string, Data>();
 	const batches: (readonly string[])[] = [];
+	const workerCount = 16;
+	let nextBatch = 0;
+	let failure: Error | undefined;
+
+	if (!Number.isInteger(batchSize) || batchSize < 1) {
+		throw new Error("Batch size must be a positive integer");
+	}
 
 	for (let index = 0; index < cityCodes.length; index += batchSize) {
 		batches.push(cityCodes.slice(index, index + batchSize));
 	}
 
-	await Promise.all(
-		batches.map(async (batch) => {
+	const work = async () => {
+		while (failure === undefined && nextBatch < batches.length) {
+			const batch = batches[nextBatch];
+
+			nextBatch += 1;
+
+			if (batch === undefined) {
+				break;
+			}
+
 			try {
 				for (const [cityCode, data] of await fetchBatch(batch)) {
 					result.set(cityCode, data);
 				}
 			} catch (error) {
-				const reason = error instanceof Error ? error.message : String(error);
-
-				console.warn(`[${source}] Skipped ${batch.join(", ")}: ${reason}`);
+				failure = new Error(`[${source}] Failed ${batch.join(", ")}`, { cause: error });
 			}
-		}),
-	);
+		}
+	};
+
+	await Promise.all(Array.from({ length: Math.min(workerCount, batches.length) }, work));
+
+	if (failure !== undefined) {
+		throw failure;
+	}
 
 	return result;
 };

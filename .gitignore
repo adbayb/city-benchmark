@@ -151,3 +151,4 @@ test-results
 .astro
 # Design system fonts, copied at build time
 city-benchmark/public/SchibstedGrotesk*.woff2
+city-benchmark/snapshot/

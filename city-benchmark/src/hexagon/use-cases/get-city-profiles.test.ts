@@ -20,7 +20,8 @@ import {
 	SAMPLE_SCHOOL_OFFER,
 } from "../../adapters/fake/samples";
 import { GetCityProfiles } from "./get-city-profiles";
-import type { GetCityProfilesDependencies } from "./get-city-profiles";
+
+type GetCityProfilesDependencies = ConstructorParameters<typeof GetCityProfiles>[0];
 
 const createGetCityProfiles = (overrides: Partial<GetCityProfilesDependencies> = {}) => {
 	return new GetCityProfiles({

@@ -1,10 +1,3 @@
-export type ClayShrinkSwellExposure = "high" | "low" | "medium" | "none";
-
-export type NaturalDisasterEvent = {
-	readonly date: string;
-	readonly hazard: string;
-};
-
 export type NaturalRisks = {
 	/** Exposure of the commune to clay shrinkage and swelling (retrait-gonflement des argiles). */
 	readonly clayShrinkSwellExposure: ClayShrinkSwellExposure | undefined;
@@ -18,4 +11,11 @@ export type NaturalRisks = {
 	readonly radonPotential: number | undefined;
 	/** Regulatory seismic zone, from 1 (very low) to 5 (strong). */
 	readonly seismicZone: number | undefined;
+};
+
+type ClayShrinkSwellExposure = "high" | "low" | "medium" | "none";
+
+type NaturalDisasterEvent = {
+	readonly date: string;
+	readonly hazard: string;
 };

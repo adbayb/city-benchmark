@@ -38,19 +38,19 @@ import type { PopulationHistoryPort } from "../ports/driven/population-history-p
 import type { RealEstatePricesPort } from "../ports/driven/real-estate-prices-port";
 import type { SchoolOfferPort } from "../ports/driven/school-offer-port";
 import type { TransportPort } from "../ports/driven/transport-port";
-import type {
-	BroadbandOutput,
-	CityProfileOutput,
-	DevelopmentTaxOutput,
-	EducationOutput,
-	EmploymentOutput,
-	GetCityProfilesOutput,
-	GetCityProfilesPort,
-	HousingOutput,
-	LocalTaxesOutput,
-} from "../ports/driver/get-city-profiles-port";
+import type { GetCityProfilesPort } from "../ports/driver/get-city-profiles-port";
 
-export type GetCityProfilesDependencies = {
+type BroadbandOutput = NonNullable<CityProfileOutput["broadband"]>;
+
+type CityProfileOutput = GetCityProfilesOutput[number];
+
+type DevelopmentTaxOutput = NonNullable<CityProfileOutput["developmentTax"]>;
+
+type EducationOutput = NonNullable<CityProfileOutput["education"]>;
+
+type EmploymentOutput = NonNullable<CityProfileOutput["employment"]>;
+
+type GetCityProfilesDependencies = {
 	broadbandCoverage: BroadbandCoveragePort;
 	cityDirectory: CityDirectoryPort;
 	crimeStatistics: CrimeStatisticsPort;
@@ -70,6 +70,12 @@ export type GetCityProfilesDependencies = {
 	schoolOffer: SchoolOfferPort;
 	transport: TransportPort;
 };
+
+type GetCityProfilesOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>;
+
+type HousingOutput = NonNullable<CityProfileOutput["housing"]>;
+
+type LocalTaxesOutput = NonNullable<CityProfileOutput["localTaxes"]>;
 
 export class GetCityProfiles implements GetCityProfilesPort {
 	private readonly dependencies: GetCityProfilesDependencies;

@@ -1,7 +1,9 @@
 import { strFromU8, unzipSync } from "fflate";
-import type { Transport, TransportLine, TransportPort } from "../../hexagon";
+import type { Transport, TransportPort } from "../../hexagon";
 import type { GetBytes, GetJson } from "../http";
 import { iterateCsv, lookupInBatches, toRecord, toText } from "../http";
+
+type TransportLine = Transport["lines"][number];
 
 const STATIONS_URL =
 	"https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/gares-de-voyageurs/exports/json";

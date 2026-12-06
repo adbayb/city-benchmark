@@ -1,17 +1,5 @@
 import { Callout, Card, Grid, Stack, Table, Typography } from "@adbayb/design-system";
-import type {
-	BroadbandOutput,
-	CrimeOutput,
-	DevelopmentTaxOutput,
-	FacilityKind,
-	HousingOutput,
-	HousingZone,
-	LandPricesOutput,
-	LocalServicesOutput,
-	PlanningDocumentKind,
-	PlanningDocumentOutput,
-	PopulationTrendOutput,
-} from "../../hexagon";
+import type { GetCityProfilesPort, HousingZone } from "../../../../hexagon";
 import { KeyFigure, UNAVAILABLE_LABEL } from "./data-display";
 import {
 	formatArea,
@@ -22,6 +10,28 @@ import {
 	formatPercent,
 	yearHint,
 } from "./format";
+
+type BroadbandOutput = NonNullable<CityProfileOutput["broadband"]>;
+
+type CityProfileOutput = Awaited<ReturnType<GetCityProfilesPort["getCityProfiles"]>>[number];
+
+type CrimeOutput = NonNullable<CityProfileOutput["crime"]>;
+
+type DevelopmentTaxOutput = NonNullable<CityProfileOutput["developmentTax"]>;
+
+type FacilityKind = keyof NonNullable<CityProfileOutput["localServices"]>["facilityCounts"];
+
+type HousingOutput = NonNullable<CityProfileOutput["housing"]>;
+
+type LandPricesOutput = NonNullable<CityProfileOutput["landPrices"]>;
+
+type LocalServicesOutput = NonNullable<CityProfileOutput["localServices"]>;
+
+type PlanningDocumentKind = NonNullable<CityProfileOutput["planningDocument"]>["kind"];
+
+type PlanningDocumentOutput = NonNullable<CityProfileOutput["planningDocument"]>;
+
+type PopulationTrendOutput = NonNullable<CityProfileOutput["populationTrend"]>;
 
 const PLANNING_DOCUMENT_LABELS: Readonly<Record<PlanningDocumentKind, string>> = {
 	CC: "Carte communale",

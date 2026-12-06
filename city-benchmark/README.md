@@ -24,9 +24,9 @@ Choisissez une commune pour afficher sa fiche :
 - **Risques** : risques recensés, zone sismique, potentiel radon, retrait-gonflement des argiles et détail des reconnaissances de catastrophe naturelle.
 - **Score comparatif** : indice pondéré, expliqué sur une page dédiée, calculé lorsque les données et le nombre de communes comparables sont suffisants.
 
-Le site couvre les communes d'au moins 20 000 habitants et toutes les communes d'Île-de-France.
+Le répertoire national n'applique pas de seuil de population. Les données disponibles varient selon les communes et les sources.
 
-Le site est généré à la construction (Astro) : chaque commune a sa page HTML. La recherche utilise un composant React interactif et des scripts d'amélioration progressive. Sans JavaScript, la liste des communes reste accessible.
+Le site est généré à la construction (Astro) : chaque commune a sa page HTML. La recherche utilise un composant React interactif et des scripts d'amélioration progressive. Sans JavaScript, la liste des communes et les informations des fiches restent accessibles. Pour les instantanés, la présentation complète des fiches est chargée progressivement avec JavaScript ; une version HTML simplifiée reste lisible sans JavaScript.
 
 <br>
 
@@ -44,11 +44,14 @@ pnpm install
 pnpm build
 ```
 
-2️⃣ Construire le site avec les données publiques (plusieurs dizaines de minutes, limité par le débit des API) :
+2️⃣ Pour produire un instantané national à partir des API publiques, puis construire le site à partir de ce fichier :
 
 ```bash
-DATA_SOURCE=real MIN_POPULATION=20000 pnpm build
+pnpm --filter city-benchmark ingest snapshot/cities.json
+DATA_SOURCE=snapshot pnpm build
 ```
+
+L'ingestion peut être longue et exige un accès réseau. Elle effectue encore de nombreuses requêtes par commune : sa fiabilité et son temps d'exécution à l'échelle nationale ne sont pas établis. Le job GitHub est limité à 360 minutes. En cas d'échec d'une source ou de validation, l'ingestion ne remplace pas l'instantané existant. Pour comparer la couverture avec un export précédent, passer son chemin en deuxième argument : `pnpm --filter city-benchmark ingest snapshot/cities.json snapshot/previous.json`.
 
 3️⃣ Prévisualiser le site généré dans `city-benchmark/dist` :
 
@@ -56,15 +59,14 @@ DATA_SOURCE=real MIN_POPULATION=20000 pnpm build
 pnpm start
 ```
 
-| Variable           | Valeurs                              | Défaut  | Rôle                                                                                                    |
-| ------------------ | ------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
-| `DATA_SOURCE`      | `real` \| `fake`                     | `fake`  | Source des données : API publiques ou échantillon local.                                                |
-| `MIN_POPULATION`   | entier                               | `20000` | Population minimale d'une commune pour avoir une fiche.                                                 |
-| `INCLUDED_REGIONS` | codes INSEE séparés par des virgules | `11`    | Régions dont toutes les communes ont une fiche, quelle que soit leur population (`11` : Île-de-France). |
+| Variable        | Valeurs              | Défaut                 | Rôle                                                            |
+| --------------- | -------------------- | ---------------------- | --------------------------------------------------------------- |
+| `DATA_SOURCE`   | `snapshot` \| `fake` | `fake`                 | Utiliser un instantané ou les données de démonstration locales. |
+| `SNAPSHOT_FILE` | chemin de fichier    | `snapshot/cities.json` | Chemin de l'instantané, relatif au répertoire `city-benchmark`. |
 
 ### Publication sur GitHub Pages
 
-Le job `deploy` du workflow `.github/workflows/continuous-delivery.yml` construit le site avec les données publiques et le déploie à chaque push sur `main`, chaque mois (actualisation des données) ou à la demande. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
+Le workflow `.github/workflows/continuous-delivery.yml` actualise l'instantané chaque mois ou à la demande, le valide et le publie comme fichier d'une préversion GitHub. Le job `deploy` construit ensuite le site sans interroger les API publiques ; les pushs sur `main` utilisent le dernier instantané publié. Avant le premier déploiement, lancez le workflow manuellement pour créer cet instantané. Une actualisation échouée ne publie pas de nouvel instantané et ne déploie pas le site. Le pied de page indique la date d'export, distincte des dates propres aux sources. Activez GitHub Pages dans les paramètres du dépôt avec la source **GitHub Actions**. Le site est servi sous `https://adbayb.github.io/ma-future-commune/` (voir `base` dans `astro.config.ts`).
 
 <br>
 
@@ -79,12 +81,11 @@ src/
 │   ├── ports/driver/   # Cas d'usage exposés et leurs DTO
 │   ├── ports/driven/   # Contrats des sources de données
 │   └── use-cases/      # ListCities, GetCityProfiles
-├── adapters/           # Un dossier par API publique, `http/` pour le client partagé, `fake/` pour les échantillons,
-│                       # `react/` pour les vues, `astro/` pour la mise en page et les pages
-└── startup/astro.ts    # Racine de composition : choisit les adaptateurs selon l'environnement
+├── adapters/           # API publiques, client HTTP partagé et échantillons
+└── startup/            # Routes, vues, compaction Astro et ingestion des instantanés
 ```
 
-Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les pages Astro, simples adaptateurs pilotes, sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Une source indisponible n'interrompt pas la construction : la section concernée affiche « Donnée indisponible ».
+Les adaptateurs ne dépendent du cœur qu'à travers `hexagon/index.ts`. Les routes Astro dans `startup/astro/pages/` fournissent les données aux vues de `startup/astro/views/` et sont déclarées dans `astro.config.ts` (`ROUTES`) plutôt que dans `src/pages/`. Les données absentes d'un instantané validé sont affichées comme indisponibles ; une erreur de source pendant l'ingestion interrompt l'export.
 
 <br>
 
