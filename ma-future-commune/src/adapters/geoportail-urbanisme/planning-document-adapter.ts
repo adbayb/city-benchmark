@@ -1,6 +1,6 @@
 import type { PlanningDocument, PlanningDocumentPort } from "../../hexagon";
 import type { GetJson } from "../http";
-import { lookupInBatches, toArray, toRecord, toText } from "../http";
+import { HttpError, lookupInBatches, toArray, toRecord, toText } from "../http";
 
 type PlanningDocumentKind = PlanningDocument["kind"];
 
@@ -35,11 +35,19 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 		const { getGeoJson, getGpuJson } = this;
 
 		const fetchDocuments = async (grid: string) => {
-			return toArray(
-				await getGpuJson(`${GPU_URL}?grid=${grid}&status=document.production`),
-			).map((item) => {
-				return toRecord(item);
-			});
+			try {
+				return toArray(
+					await getGpuJson(`${GPU_URL}?grid=${grid}&status=document.production`),
+				).map((item) => {
+					return toRecord(item);
+				});
+			} catch (error) {
+				if (await isMissingGrid(error, grid)) {
+					return [];
+				}
+
+				throw error;
+			}
 		};
 
 		return lookupInBatches({
@@ -76,6 +84,36 @@ export class GeoportailUrbanismePlanningDocumentAdapter implements PlanningDocum
 		});
 	}
 }
+
+const isMissingGrid = async (error: unknown, grid: string) => {
+	if (!(error instanceof HttpError) || error.status !== 400 || error.response === undefined) {
+		return false;
+	}
+
+	let body: unknown;
+
+	try {
+		body = await error.response.json();
+	} catch (parseError) {
+		if (parseError instanceof SyntaxError) {
+			return false;
+		}
+
+		throw parseError;
+	}
+
+	const result = toRecord(body);
+	const violations = toArray(result.violations);
+	const violation = toRecord(violations[0]);
+
+	return (
+		result.code === 400 &&
+		result.message === "Validation failed" &&
+		violations.length === 1 &&
+		violation.property === "grid" &&
+		violation.message === `La valeur "${grid}" n'existe pas dans la table Grid.`
+	);
+};
 
 /**
  * A territory may list a safeguarded-sector plan (PSMV) or easements next to its main document.

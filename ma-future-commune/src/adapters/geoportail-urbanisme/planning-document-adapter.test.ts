@@ -1,0 +1,92 @@
+import { describe, expect, test, vi } from "vitest";
+import { createJsonClient } from "../http";
+import { GeoportailUrbanismePlanningDocumentAdapter } from "./planning-document-adapter";
+
+const missingGrid = (grid: string) => {
+	return {
+		code: 400,
+		error: "Bad Request",
+		message: "Validation failed",
+		violations: [
+			{ message: `La valeur "${grid}" n'existe pas dans la table Grid.`, property: "grid" },
+		],
+	};
+};
+
+describe("géoportail planning documents", () => {
+	test("should leave the document unavailable when the intercommunality is absent from the grid", async () => {
+		const missing = missingGrid("200071785");
+
+		const getGpuJson = createJsonClient({
+			fetcher: vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(Response.json([]))
+				.mockResolvedValueOnce(Response.json(missing, { status: 400 })),
+		});
+
+		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
+			getGeoJson: vi.fn().mockResolvedValue({ codeEpci: "200071785" }),
+			getGpuJson,
+		});
+
+		await expect(adapter.findByCityCodes(["02001"])).resolves.toStrictEqual(new Map());
+	});
+
+	test("should still look up the intercommunality when the commune is absent from the grid", async () => {
+		const missing = missingGrid("02001");
+
+		const getGpuJson = createJsonClient({
+			fetcher: vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(Response.json(missing, { status: 400 }))
+				.mockResolvedValueOnce(
+					Response.json([{ originalName: "200071785_PLUi_20250101", type: "PLUi" }]),
+				),
+		});
+
+		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
+			getGeoJson: vi.fn().mockResolvedValue({ codeEpci: "200071785" }),
+			getGpuJson,
+		});
+
+		const result = await adapter.findByCityCodes(["02001"]);
+
+		expect(result.get("02001")).toStrictEqual({
+			approvalDate: "2025-01-01",
+			kind: "PLUi",
+		});
+	});
+
+	test.each([
+		["another validation error", Response.json({ message: "Invalid status" }, { status: 400 })],
+		["a different missing grid", Response.json(missingGrid("99999"), { status: 400 })],
+		[
+			"multiple validation errors",
+			Response.json(
+				{
+					...missingGrid("02001"),
+					violations: [
+						...missingGrid("02001").violations,
+						{ message: "Invalid status", property: "status" },
+					],
+				},
+				{ status: 400 },
+			),
+		],
+		["malformed JSON", new Response("not JSON", { status: 400 })],
+		["a server error", new Response("unavailable", { status: 503 })],
+	])("should reject %s", async (_scenario, response) => {
+		const adapter = new GeoportailUrbanismePlanningDocumentAdapter({
+			getGeoJson: vi.fn(),
+			getGpuJson: createJsonClient({
+				fetcher: vi.fn<typeof fetch>().mockResolvedValue(response),
+				retries: 0,
+			}),
+		});
+
+		await expect(adapter.findByCityCodes(["02001"])).rejects.toHaveProperty(
+			"cause.status",
+			response.status,
+		);
+	});
+});

@@ -20,8 +20,15 @@ export class HttpError extends Error {
 
 	public readonly url: string;
 
-	public constructor(url: string, status: number) {
+	public get response() {
+		return this.#response;
+	}
+
+	readonly #response: Response | undefined;
+
+	public constructor(url: string, status: number, response?: Response) {
 		super(`HTTP ${status} on ${url}`);
+		this.#response = response;
 		this.status = status;
 		this.url = url;
 		this.name = "HttpError";
@@ -142,7 +149,7 @@ const createHttpClient = <Body>(
 		}
 
 		if (!RETRYABLE_STATUSES.has(response.status) || attempt >= retries) {
-			throw new HttpError(url, response.status);
+			throw new HttpError(url, response.status, response);
 		}
 
 		const retryAfterSeconds = Number(response.headers.get("retry-after"));
